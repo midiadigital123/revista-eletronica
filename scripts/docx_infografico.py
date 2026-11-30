@@ -39,14 +39,45 @@ def _ligado(rpr, tag):
     return el is not None and el.get(W + "val", "1") not in ("0", "false")
 
 
+M = "{http://schemas.openxmlformats.org/officeDocument/2006/math}"
+SIMBOLOS = {"∙": r" \cdot ", "•": r" \cdot ", "·": r" \cdot ", "×": r" \times ", "=": " = "}
+EQUACAO = re.compile(r"[\dx][\dx∙×+\-,. =]*[\dx]")  # só dígitos, x e operadores; começa e termina em dígito ou x
+
+
+def latex(el):
+    """LaTeX de uma equação do Word (OMML): fração (\\dfrac, o tamanho do Word) e texto. Estrutura que não
+    conhece (raiz, potência, índice…) para com erro, em vez de sair sem o que o Word mostra."""
+    tag = el.tag.removeprefix(M)
+    if tag.endswith("Pr"):  # propriedades (fPr, ctrlPr, rPr)
+        return ""
+    if tag == "f":
+        return rf"\dfrac{{{latex(el.find(M + 'num'))}}}{{{latex(el.find(M + 'den'))}}}"
+    if tag == "t":
+        return "".join(SIMBOLOS.get(c, c) for c in el.text or "")
+    if tag not in ("oMath", "oMathPara", "r", "num", "den"):
+        erro(f"equação com '{tag}' não suportada: escreva em LaTeX à mão")
+    return "".join(latex(c) for c in el)
+
+
 def paragrafo(p, rels):
-    """(texto puro, texto Markdown, [imagens]) do parágrafo."""
+    """(texto puro, texto Markdown, [imagens]) do parágrafo; equação do Word vira $LaTeX$ (D-314)."""
     puro, md, imgs = "", "", []
-    for r in p.iter(W + "r"):
+    for r in p.iter():
+        if r.tag == M + "oMath":
+            formula = f"${' '.join(latex(r).split())}$"
+            puro, md = puro + formula, md + formula
+            continue
+        if r.tag != W + "r":
+            continue
         t = "".join(x.text or "" for x in r.iter(W + "t"))
         for blip in r.iter("{http://schemas.openxmlformats.org/drawingml/2006/main}blip"):
             imgs.append(rels[blip.get(R + "embed")])
         if not t:
+            continue
+        if "=" in t and EQUACAO.fullmatch(t) and _ligado(r.find(W + "rPr"), "b"):
+            # ponytail: só equação de um run em negrito (como "6 ∙ x = 180 ∙ 15"); outra forma fica como texto
+            formula = f"${' '.join(''.join(SIMBOLOS.get(c, c) for c in t).split())}$"
+            puro, md = puro + formula, md + formula
             continue
         puro += t
         nucleo = t.strip()
@@ -206,6 +237,7 @@ def converter_mt(docx, tipo):
     cab, marcas = [c[0] for c in tabelas[0][0]], [c[0] for c in tabelas[0][1]]
     if cab != list(ETAPAS):
         erro(f"tabela de progressão com etapas {cab}")
+    marcas = ["" if m == "-" else m for m in marcas]  # "-" no Word = etapa sem marca (MT Outras, 1EF–3EF)
     etapas = {e: {"marca": m, "codigo": "", "texto": "", "junta_marca": False, "junta_habilidade": False}
               for e, m in zip(cab, marcas)}  # fmt: skip
 

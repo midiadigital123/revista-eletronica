@@ -60,8 +60,17 @@ class CascataInfograficoTest(MediaTemporaria, TestCase):
         mt = self.alfa(self.mt)  # D-311: MT Alfa também tem seed; os itens levam a habilidade do nível (D-305)
         self.assertEqual(mt.habilidade, SEED["MT", "alfa"]["habilidade"])
         self.assertEqual(
-            list(RevistaInfograficoItem.objects.filter(infografico=mt).values_list("habilidade", flat=True)),
+            list(RevistaInfograficoItem.objects.filter(infografico=mt).order_by("posicao").values_list("habilidade", flat=True)),
             [i["habilidade"] for i in SEED["MT", "alfa"]["itens"]],
+        )
+
+    def test_outras_de_mt_nasce_com_o_seed(self):
+        self.cortes((self.e5, self.mt))  # D-317: MT Outras também tem seed
+        mt = RevistaInfografico.objects.get(revista__componente=self.mt, tipo="outras")
+        self.assertEqual(mt.habilidade, SEED["MT", "outras"]["habilidade"])
+        self.assertEqual(
+            list(RevistaInfograficoItem.objects.filter(infografico=mt).order_by("posicao").values_list("habilidade", flat=True)),
+            [i["habilidade"] for i in SEED["MT", "outras"]["itens"]],
         )
 
     def test_desarquivar_nao_preenche(self):
