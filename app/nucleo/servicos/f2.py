@@ -22,7 +22,7 @@ ROTULO_TOUR = "Infográfico: tour guiado"
 CAIXA = {
     "cabecalho": (43, 85, 335, 56),
     "descritor": (252, 196, 164, 164),
-    "habilidades": (661, 69, 468, 528),  # 480 do desenho + card "Consulte também…" (12 de respiro + 35,5)
+    "habilidades": (661, 69, 468, 540),  # 480 do desenho + card "Consulte também…" (24 de respiro + 35,5)
     "progressao": (661, 589, 455, 162),
     "tarefas": (64, 463, 436, 254),
 }
@@ -40,7 +40,7 @@ ALTURAS_LINHAS = (22.7, 22.6, 22.7, 22.7, 22.7, 39.7, 39.6, 25.6, 25.5, 39.7, 39
 assert len(EtapaReferencial.values) == len(ALTURAS_LINHAS)  # o zip abaixo cortaria etapas em silêncio
 FIM_TABELA_Y = 427.6  # fio final da tabela
 LEGENDA_Y = 450.6
-CARTAO_DESCE = 41.3  # da legenda ao card: 29,3 da legenda + 12 de respiro
+CARTAO_DESCE = 53.3  # da legenda ao card: 29,3 da legenda + 24 de respiro (D-316; era 12)
 LINHA_CEL = 12  # line-height de .f2-cel
 RESPIRO_CEL = 6
 # ponytail: estimativa de linhas por caracteres (cabem ~95 na célula de 351 px; 88 dá folga); texto com
