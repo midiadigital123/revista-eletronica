@@ -5,11 +5,11 @@
 K-060 (D-315) commitada (`5fb3495`) na `feat/f2-cartao-referencial` e mesclada na `integ/f2-cartao-referencial` (worktree `../revista-express-cartao`), fora da `main`: card decorativo "Consulte também o Referencial Curricular da Rede." no F2 de LP e MT, abaixo da legenda da tabela de habilidades. Suíte Django 1127 OK (9 pulados); gabaritos do zip e das páginas regerados; conferido no navegador (LP Alfa).
 Antes: K-058 (D-313) na `main` com push (`c649a31`); K-056 e K-057 (D-306 a D-312) na `main`, E2E inteiro 178 passaram.
 Funcionando: o SVG do F2 traz o card (cinza `#f2f2f2`, círculo amarelo com lâmpada, 2 linhas de 9 px) logo abaixo da legenda; a Progressão e o viewBox descem 48 px (841,7). Sem clique nem modal.
-Quebrado/pendente: E2E da stack isolada ainda não rodado nesta branch; URL do template do infográfico (`#pendente`); Word de MT Outras; `tarefas-fechamento-alfa` de MT.
+Quebrado/pendente: E2E da stack isolada não rodado nesta branch, por decisão do usuário (só a suíte Django e os gabaritos); URL do template do infográfico (`#pendente`); Word de MT Outras; `tarefas-fechamento-alfa` de MT.
 
 ## Próxima ação
 <!-- sobrescrever: UMA ação concreta -->
-Rodar o E2E inteiro na stack isolada sobre a `integ/f2-cartao-referencial` (`docs/e2e.md`); com ele verde, pedir o "ok" para mesclar na `main`.
+Dizer "ok" para eu mesclar a `integ/f2-cartao-referencial` na `main` (o E2E foi dispensado pelo usuário em 30/11).
 
 ## Plano
 <!-- plano completo: plans/revista-express-django.md -->
@@ -3308,3 +3308,4 @@ Ver `kanban.md` (skill `kanban`; S01–S18 e fases do F2 migrados para cards em 
 ### 2026-11-30 10:00
 - K-060: card do referencial no F2 (D-315). Medidas extraídas do PDF editorado; template, `f2.py` e `test_f2.py` alterados; gabaritos regerados; suíte 1127 OK; conferido no navegador. Branch `feat/f2-cartao-referencial` na worktree `../revista-express-cartao` (porta 8003), porque a `../revista-express-trabalho` estava com a sessão da fórmula.
 - "ok" do usuário no card: `trail check` (11 avisos de coincidência de palavras), commit `5fb3495` (código, gabaritos e learning) e merge na `integ/f2-cartao-referencial`. E2E e `main` pendentes.
+- O usuário mandou não rodar o E2E do card (30/11). Um script de E2E chegou a ser disparado e falhou com 127 antes de criar stack, volume ou `node_modules`. Aguarda o "ok" para a `main`.
