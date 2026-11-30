@@ -2,14 +2,14 @@
 
 ## Estado atual
 <!-- sobrescrever a cada atualização -->
-K-058 (D-313) na `main` com push (`c649a31`): extração v2 do design system do Figma em `docs/design-system-figma/`, tokens por papel, Montserrat, propostas da revisão da biblioteca.
-Antes: K-056 e K-057 (D-306 a D-312) na `main` com push, via `feat/f2-mt-alfa` → `integ/f2-fechamento`; suíte Django 1126 OK (9 pulados). Migrações 0031 a 0034 e carga do seed aplicadas no banco da 8002; no dev (8000) também (MT Alfa 1276 campos). E2E inteiro na stack isolada: 178 passaram, 0 pulados.
-Funcionando: MT Alfa preenchido pelo Word (29 revistas na 8002): habilidade, referencial 1EF–7EF, marcas até 3EM, 4 níveis com imagem e análise; "Agora é com você" por tipo (MT Alfa com os 2 parágrafos do 3º ano e o link); LP sem mudança visual. Conferido no navegador (preview 2 e 1). Antes: K-056 na `integ/f2-fechamento`, suíte 1121 OK.
-Quebrado/pendente: URL do template do infográfico (`#pendente`); Word de MT Outras; `tarefas-fechamento-alfa` de MT.
+Passo 5 de 5 (K-059 na `integ/formula-mt`, `acad1f7`; `feat/formula-mt` na worktree `../revista-express-trabalho`): fórmula LaTeX `$...$` no texto vira MathML (D-314); suíte Django 1133 OK (9 pulados). Outra sessão em paralelo faz o card do referencial na `../revista-express-cartao` (`feat/f2-cartao-referencial`, usa D-315/K-060 em diante).
+Funcionando: `renderizar("$\frac{6}{180} = \frac{15}{x}$")` sai MathML com `alttext`; impresso recebe o LaTeX; "R$ 5", "R$5,00" e "$5 a $10" não viram fórmula; `\href`/`\style` sem atributo; ajuda do editor de templates cita a sintaxe.
+Conferido no navegador: modal ❶ de MT Alfa com `\frac` (pequena) e `\dfrac` (tamanho cheio), sem gravar no banco (rollback).
+Quebrado/pendente: merge na `main` espera o ok do usuário; antes: URL do template do infográfico (`#pendente`); Word de MT Outras; `tarefas-fechamento-alfa` de MT.
 
 ## Próxima ação
 <!-- sobrescrever: UMA ação concreta -->
-Mandar à Pedagógica as 3 perguntas em aberto do F2 (URL do template do infográfico, Word de MT Outras, `tarefas-fechamento-alfa` de MT).
+Usuário: dar o ok para mesclar a `integ/formula-mt` na `main`.
 
 ## Plano
 <!-- plano completo: plans/revista-express-django.md -->
@@ -2551,6 +2551,14 @@ Ver `kanban.md` (skill `kanban`; S01–S18 e fases do F2 migrados para cards em 
 - **Nota:** nasceu na branch como D-306 e K-056; renumerada para D-313 e K-058 ao trazer a `main`, que já usava esses números. O commit `5efc53e` e o learning l-9d870116 citam "D-306": é esta decisão (learning não se edita).
 - **Status:** ativa
 
+### D-314 — Fórmula LaTeX `$...$` no texto vira MathML nativo (2026-11-30 11:00)
+- **Contexto:** o usuário perguntou o custo de pôr uma fórmula (ex.: $\frac{6}{180} = \frac{15}{x}$) no meio do texto de um clique do F2 de MT. O texto do clique já é HTML (modal `<dialog>` com o corpo de `texto.renderizar`).
+- **Decisão:** regra inline do markdown-it para `$LaTeX$`, convertida no servidor por `latex2mathml` em `<math alttext="LaTeX">`. Regra do Pandoc contra dinheiro: `$` de abertura não colado a letra ou dígito e com não-espaço depois; o de fechamento com não-espaço antes e sem dígito depois. Os atributos `href`, `style`, `class` e `id` saem do MathML (`\href{javascript:…}` virava link). `html_para_texto` devolve `$LaTeX$` ao impresso. A validação ignora a fórmula (as chaves do `\frac{}{}` não são variável solta). Vale em todo corpo Markdown (F1 e F2); título e passos do tour seguem texto puro. Tamanho: `\frac` sai pequena (estilo inline do LaTeX) e `\dfrac` em tamanho cheio, como no Word; a ajuda do editor mostra `\dfrac` (conferido no modal do clique ❶ de MT Alfa, 30/11).
+- **Motivo:** MathML é desenhado pelo navegador (Chrome 109+, Firefox, Safari), sem JS nem fonte, e funciona no zip offline; o LaTeX é o que a Pedagógica e o InDesign conhecem.
+- **Descartadas:** KaTeX/MathJax no cliente — JS e fontes copiados em cada zip; imagem da fórmula — não edita, não escala e o impresso não lê; `\(...\)` como delimitador — mais difícil de digitar que `$`.
+- **Arquivos afetados:** `app/nucleo/texto.py`, `app/nucleo/tests/test_texto.py`, `app/requirements.txt`, `app/nucleo/templates/ui/templates/editar.html`
+- **Status:** ativa
+
 ## Perguntas em aberto
 - [ ] (27/11, D-307) URL do "template do Infográfico" (link sai `#pendente` até lá) — depende de: Pedagógica
 - [ ] (27/11, D-312) `tarefas-fechamento-alfa` de MT repete o texto de LP (escolha do usuário: fica assim até a Pedagógica dizer qual é) — depende de: Pedagógica
@@ -3295,3 +3303,8 @@ Ver `kanban.md` (skill `kanban`; S01–S18 e fases do F2 migrados para cards em 
 - K-057: conversor de MT, seed `mt-alfa.json`, `fechamento-alfa`/`-outras` (migração 0034); carga na 8002 (MT Alfa 1261 preenchidos; LP recebeu 236 flags junta_* do seed da D-303 que faltavam no banco); conferido no navegador.
 - Suíte: 1ª rodada 25 falhas e 2 erros (textos F2 de exemplo dos testes com `## fechamento`); corrigidos, 1126 OK. Merge `feat/f2-mt-alfa` → `integ/f2-fechamento` → `main` com o ok do usuário, sem E2E.
 - Dev (8000): migrações 0031 a 0034 e carga do seed (MT Alfa 1276 preenchidos). E2E inteiro na stack isolada `e2e-fech` sobre o código da `main`: 178 passaram, 0 pulados; stack derrubada.
+
+### 2026-11-30 10:40
+- Pergunta: fórmula no texto do clique do F2 de MT; plano aprovado; K-059 em Doing, D-314.
+- Duas sessões trocaram de branch na mesma worktree `trabalho`; separadas: a do card do referencial foi para `../revista-express-cartao`.
+- Suíte 1133 OK; commit `ed0fcc7` (código + learning l-e5bccccf) e merge na `integ/formula-mt` (`acad1f7`); K-059 em Review.

@@ -10,7 +10,9 @@ from django.test import SimpleTestCase, TestCase
 
 from nucleo.management.commands.carregar_templates import AVISO
 from nucleo.models import Ano, Componente, Template, TemplateVersao
-from nucleo.texto import SECOES_F2, html_para_texto, partes, renderizar, renderizar_texto_puro, secoes, validar, variaveis_usadas
+from nucleo.texto import (
+    SECOES_F2, html_para_texto, partes, renderizar, renderizar_texto_puro, secoes, validar, validar_corpo, variaveis_usadas,
+)
 
 F1 = "## introducao\nTítulo\n\nCorpo da {{nome_parceiro}}.\n\n- um\n- dois\n"
 F2_NOVO = "".join(f"## {i}\n{'F' if i.startswith('fechamento') else 'T'}\n\nx\n\n" for i in SECOES_F2).rstrip("\n") + "\n"
@@ -156,6 +158,43 @@ class RenderizarTest(SimpleTestCase):
 
     def test_titulo_texto_puro(self):
         self.assertEqual(renderizar_texto_puro("**R&D** {{nome_parceiro}}", {"nome_parceiro": "<GO>"}), "**R&amp;D** &lt;GO&gt;")
+
+
+class FormulaTest(SimpleTestCase):
+    """Fórmula LaTeX entre $...$ vira MathML nativo (D-314)."""
+
+    def test_fracao_vira_mathml_com_o_latex_no_alttext(self):
+        html = renderizar(r"A razão $\frac{6}{180} = \frac{15}{x}$, logo x = 450.", {})
+        self.assertIn(r'<math alttext="\frac{6}{180} = \frac{15}{x}"', html)
+        self.assertEqual(html.count("<mfrac>"), 2)
+        self.assertTrue(html.startswith("<p>A razão <math") and html.endswith("</math>, logo x = 450.</p>\n"))
+
+    def test_sublinhado_e_asterisco_da_formula_nao_viram_italico(self):
+        html = renderizar(r"$x_1 * y_2$ e $a*b$", {})
+        self.assertNotIn("<em>", html)
+        self.assertEqual(html.count("<math "), 2)
+
+    def test_dinheiro_nao_vira_formula(self):
+        for t in ("R$ 5 e R$ 10", "R$5,00 e R$10,00", "R$5 e R$ 10", "custa $ 5 e $ 6", "de $5 a $10"):
+            self.assertNotIn("<math", renderizar(t, {}), t)
+
+    def test_codigo_na_formula_sai_escapado_e_sem_link(self):
+        html = renderizar(r"$<script>$ $\href{javascript:alert(1)}{x}$ $\style{color:red}{y}$", {})
+        self.assertNotIn("<script", html)
+        self.assertNotIn(' href="', html)  # o alttext guarda o \href só como texto
+        self.assertNotIn(' style="', html)
+
+    def test_impresso_recebe_o_latex(self):
+        html = renderizar(r"Se $a<b$ e $\frac{6}{180} = \frac{15}{x}$.", {})
+        self.assertEqual(html_para_texto(html), r"Se $a<b$ e $\frac{6}{180} = \frac{15}{x}$.")
+
+    def test_texto_sem_formula_nao_muda(self):  # o hash do Validado das revistas atuais fica igual
+        self.assertEqual(renderizar("**a** $ b", {}), "<p><strong>a</strong> $ b</p>\n")
+
+    def test_validacao_aceita_as_chaves_da_formula(self):
+        validar_corpo(r"Razão $\frac{6}{180} = \frac{15}{x}$.")
+        with self.assertRaises(ValidationError):
+            validar_corpo("Chave solta { fora da fórmula.")
 
 
 class PartesTest(SimpleTestCase):
