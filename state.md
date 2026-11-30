@@ -2,16 +2,14 @@
 
 ## Estado atual
 <!-- sobrescrever a cada atualização -->
-K-060 (D-315) na `main` com push (`d4d790d`), via `feat/f2-cartao-referencial` → `integ/f2-cartao-referencial` na worktree `../revista-express-cartao` (commit `5fb3495`): card decorativo "Consulte também o Referencial Curricular da Rede." no F2 de LP e MT, abaixo da legenda da tabela de habilidades. Suíte Django 1127 OK (9 pulados); gabaritos do zip e das páginas regerados; conferido no navegador (LP Alfa).
-Antes, K-059 na `main` com push (`d2973e8`), via `feat/formula-mt` → `integ/formula-mt` na worktree `../revista-express-trabalho`): fórmula LaTeX `$...$` no texto vira MathML (D-314); suíte Django 1133 OK (9 pulados). Outra sessão em paralelo faz o card do referencial na `../revista-express-cartao` (`feat/f2-cartao-referencial`, usa D-315/K-060 em diante).
-Funcionando (K-060): o SVG do F2 traz o card (cinza `#f2f2f2`, círculo amarelo com lâmpada, 2 linhas de 9 px) logo abaixo da legenda; a Progressão e o viewBox descem 48 px (841,7). Sem clique nem modal.
-Funcionando (K-059): `renderizar("$\frac{6}{180} = \frac{15}{x}$")` sai MathML com `alttext`; impresso recebe o LaTeX; "R$ 5", "R$5,00" e "$5 a $10" não viram fórmula; `\href`/`\style` sem atributo; ajuda do editor de templates cita a sintaxe.
-Conferido no navegador: modal ❶ de MT Alfa com `\frac` (pequena) e `\dfrac` (tamanho cheio), sem gravar no banco (rollback).
-Quebrado/pendente: imagem do dev (8000) já reconstruída com o `latex2mathml`; antes: URL do template do infográfico (`#pendente`); Word de MT Outras; `tarefas-fechamento-alfa` de MT. Sem E2E do card (dispensado pelo usuário); sem push da `main` (K-059 e K-060).
+K-061 (D-316) commitada (`5b2c2af`) na `feat/f2-cartao-respiro` e mesclada na `integ/f2-cartao-respiro` (worktree `../revista-express-ajuste`, porta 8004), fora da `main`: o card do referencial ganhou respiro de 24 (era 12) abaixo da legenda, a pedido do usuário; a Progressão e o viewBox descem mais 12 (853,7). Testes de F2, zip e páginas OK (69); conferido no navegador (LP Alfa).
+Antes: K-060 (D-315) e K-059 (D-314) na `main` com push; suíte Django 1133 OK (9 pulados).
+Funcionando: card abaixo da legenda com 24 de respiro; sem clique nem modal.
+Quebrado/pendente: suíte Django inteira e E2E não rodados nesta branch; URL do template do infográfico (`#pendente`); Word de MT Outras; `tarefas-fechamento-alfa` de MT.
 
 ## Próxima ação
 <!-- sobrescrever: UMA ação concreta -->
-Mandar à Pedagógica a sintaxe da fórmula (`$\dfrac{6}{180} = \dfrac{15}{x}$`) e as 3 perguntas em aberto do F2.
+Dizer "ok" para eu mesclar a `integ/f2-cartao-respiro` na `main`.
 
 ## Plano
 <!-- plano completo: plans/revista-express-django.md -->
@@ -2569,6 +2567,14 @@ Ver `kanban.md` (skill `kanban`; S01–S18 e fases do F2 migrados para cards em 
 - **Nota:** numerada D-315 e K-060 por combinação com a sessão da fórmula no clique do F2, que usa D-314 e K-059.
 - **Status:** ativa
 
+### D-316 — Respiro de 24 entre a legenda e o card do referencial (2026-11-30 14:30)
+- **Contexto:** o usuário viu o card da D-315 "muito colado na legenda" (12 de respiro) e pediu um pouco mais para baixo.
+- **Decisão:** respiro 12 → 24: `CARTAO_DESCE` 41,3 → 53,3 e `CAIXA["habilidades"]` altura 528 → 540 (inteiro, pelo "637.0" da D-300). A Progressão desce mais 12; viewBox 841,7 → 853,7. Ajusta a D-315 (que segue ativa).
+- **Motivo:** pedido do usuário; o PDF editorado não tem a legenda ali, então o espaço não vem dele.
+- **Descartadas:** mexer só no card e deixar a Progressão no lugar — o card encostaria no título da Progressão, que fica 40 abaixo do bloco.
+- **Arquivos afetados:** `app/nucleo/servicos/f2.py`, `app/nucleo/tests/test_f2.py`, `app/e2e/fixtures/pagina/f2-*.html`, `app/e2e/fixtures/revista.zip`
+- **Status:** ativa
+
 ## Perguntas em aberto
 - [ ] (27/11, D-307) URL do "template do Infográfico" (link sai `#pendente` até lá) — depende de: Pedagógica
 - [ ] (27/11, D-312) `tarefas-fechamento-alfa` de MT repete o texto de LP (escolha do usuário: fica assim até a Pedagógica dizer qual é) — depende de: Pedagógica
@@ -3325,3 +3331,7 @@ Ver `kanban.md` (skill `kanban`; S01–S18 e fases do F2 migrados para cards em 
 - "ok" do usuário no card: `trail check` (11 avisos de coincidência de palavras), commit `5fb3495` (código, gabaritos e learning) e merge na `integ/f2-cartao-referencial`. E2E e `main` pendentes.
 - O usuário mandou não rodar o E2E do card (30/11). Um script de E2E chegou a ser disparado e falhou com 127 antes de criar stack, volume ou `node_modules`. Aguarda o "ok" para a `main`.
 - Push da `main` (`d4d790d`, K-059 e K-060) e das branches `integ/formula-mt` e `feat/formula-mt`, com ok do usuário.
+
+### 2026-11-30 14:00
+- K-061: o usuário achou o card colado na legenda; respiro 12 → 24 (D-316). Worktree `../revista-express-ajuste` (8004), branches `feat/f2-cartao-respiro` e `integ/f2-cartao-respiro`; gabaritos regerados; testes de F2, zip e páginas OK (69); conferido no navegador.
+- O primeiro comando de commit foi negado pelo sistema (eu commitava sem pedido); parei, e o commit e o merge na integ saíram só depois do "commite e mescle na integ". Falta o "ok" para a `main`.
