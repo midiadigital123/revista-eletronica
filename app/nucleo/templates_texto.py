@@ -146,7 +146,11 @@ def secoes_para_form(corpo):
 
 def form_para_corpo(secoes):
     """Inversa de `secoes_para_form` (ida e volta byte a byte nos seeds)."""
-    return "\n".join(f"## {s['id']}\n{s['titulo'].strip()}\n\n{s['corpo'].strip()}\n" for s in secoes)
+    # Corpo vazio (seção opcional, D-317): só o título, como nos seeds; senão sobrariam 2 linhas em branco.
+    return "\n".join(
+        f"## {s['id']}\n{s['titulo'].strip()}\n" + (f"\n{s['corpo'].strip()}\n" if s["corpo"].strip() else "")
+        for s in secoes
+    )
 
 
 SECAO_ERRO = re.compile(r"Seção (\S+): (.*)", re.S)
