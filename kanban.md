@@ -8,7 +8,7 @@
 ## Doing
 
 ## Review
-- **K-065** Portar dados entre máquinas: `exportar_banco`, `limpar_banco`, `preencher_banco` (.zip ou `--seeds`), sem tocar nos usuários (`feat/portar-banco`, worktree `../revista-express-trabalho`) · D-320 · suíte 1160 OK; commit `e8b8007`; aguarda merge na `integ/portar-banco` e "ok" para a `main`
+- **K-065** Portar dados entre máquinas: `exportar_banco`, `limpar_banco`, `preencher_banco` (.zip ou `--seeds`), sem tocar nos usuários (`feat/portar-banco`, worktree `../revista-express-trabalho`) · D-320 · suíte 1160 OK; commit `e8b8007`; na `integ/portar-banco` (`20e72ef`); aguarda "ok" para a `main`
 ## Done
 - **K-064** F2: URL do template do infográfico de MT no lugar do `#pendente` (`feat/f2-url-template-mt`, worktree `../revista-express-trabalho`) · D-319 · migração 0037 e seed de MT; suíte 1152 OK; commit `902b42b`; na `main` com push; 8000 migrado e conferido (0 `#pendente`) · 2026-11-30
 - **K-063** F2: URL do template do infográfico de LP no lugar do `#pendente` (`feat/f2-url-template-lp`, worktree `../revista-express-trabalho`) · D-318 · migração 0036 (só onde ainda pendente) e seed de LP; suíte 1147 OK; commit `d191f4b`; na `main` com push; 8000 migrado (0036); MT passou na K-064 · 2026-11-30
