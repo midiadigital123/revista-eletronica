@@ -65,7 +65,7 @@ usuário `admin`).
 | Parceiros, etapas criadas (1EF, 3EF, 4EF, 6EF, 7EF, 8EF, 2EM), cortes de LP e MT, projetos e revistas (pela cascata). Corte que falta na planilha entra como "100, 200, 300" e sai no relatório do comando (D-278); todo parceiro recebe a matriz Comunitária | 33, 7, 232 (148 da planilha + 84 arbitrários), 33, 66 | `docs/fontes/2026/Somativas 2026.xlsx` e `docs/fontes/2025/planilhas importantes/Cortes dos Padrões por Etapa e Parceiro.xlsx` (`importar_cortes`) |
 | Templates de texto "Padrão" (F1 e F2 × LP e MT) | 4 | `app/templates_seed/2026/` |
 | Matriz "Comunitária" | 198 descritores, 1093 tarefas | 3 PDFs em `docs/fontes/2025/PDFs Matriz Comunitária/` |
-| Infográficos de LP preenchidos (Alfa e Outras Etapas): textos, 12 etapas, 4 itens com imagem (D-298) | 1 por revista de LP e tipo | `app/templates_seed/2026/infograficos/` (`carregar_infograficos`) |
+| Infográficos de LP e de MT preenchidos (Alfa e Outras Etapas): textos, 12 etapas, 4 itens com imagem (D-298, D-311, D-317) | 1 por revista e tipo | `app/templates_seed/2026/infograficos/` (`carregar_infograficos`) |
 
 **Atributos que controlam o script**
 

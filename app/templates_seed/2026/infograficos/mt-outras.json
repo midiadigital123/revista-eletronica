@@ -1,0 +1,133 @@
+{
+  "fonte": "curriculo-e-avaliacao-mt-2026-outras.docx",
+  "componente": "MT",
+  "tipo": "outras",
+  "habilidade": "Resolver problema que envolva a variação proporcional, direta ou inversa, entre grandezas.",
+  "texto_descritor": "O desenvolvimento das habilidades previstas na Matriz de Referência requer um trabalho pedagógico contínuo e progressivo ao longo da Educação Básica. Isso significa que uma habilidade não deve ser compreendida como uma aprendizagem pontual, mas como um conhecimento que se constrói gradualmente, por meio de diferentes oportunidades de exploração, retomada e aprofundamento.\n\nNesse percurso, é fundamental definir quais aprendizagens são esperadas em cada etapa, considerando tanto os conhecimentos que constituem o ponto de partida quanto aqueles que se pretende consolidar ao final de determinado período. A partir dessa perspectiva, uma mesma habilidade pode ser mobilizada em diferentes momentos da escolarização, com níveis crescentes de complexidade e em situações diversificadas de uso.\n\nEssa progressão possibilita acompanhar o desenvolvimento dos estudantes e favorecer a consolidação das aprendizagens de maneira gradual, ampliando as condições para que os conhecimentos construídos sejam mobilizados com autonomia em diferentes contextos.\n\nComo exemplo dessa trajetória, destacamos a habilidade da Matriz de Matemática definida como **“Resolver problema que envolva a variação proporcional, direta ou inversa, entre grandezas.”**. A análise dessa habilidade permite compreender como seu desenvolvimento pode ser planejado de forma progressiva ao longo da escolarização.",
+  "texto_progressao": "Este quadro permite visualizar como essa habilidade se desenvolve ao longo da trajetória escolar, conforme as orientações da BNCC. O conceito de variação proporcional é introduzido no 4º ano, aprofundado do 5º ao 8º ano e consolidado no 9º ano. No Ensino Médio, essa habilidade é retomada para apoiar o desenvolvimento de aprendizagens mais complexas, características dessa etapa final da Educação Básica.\n\nA compreensão desse percurso curricular é essencial para identificar como um mesmo conceito se transforma ao longo do processo de ensino-aprendizagem, evidenciando o aumento progressivo da complexidade, dos contextos e das linguagens mobilizadas em cada ano escolar.",
+  "texto_habilidades": "Este quadro traz as habilidades relacionadas a essa aprendizagem para cada ano de escolaridade, desde sua introdução até sua consolidação.\n\nNo **4º ano**, é a primeira vez que os estudantes são apresentados formalmente ao conceito de proporcionalidade como um dos significados da operação de multiplicação. Integrada à unidade temática Números, a habilidade “**EF04MA06**, **Resolver e elaborar** **problemas envolvendo diferentes significados da multiplicação (adição de parcelas iguais, organização retangular e proporcionalidade), utilizando estratégias diversas, como cálculo por estimativa, cálculo mental e algoritmos”**, orienta esse trabalho. O objetivo nessa etapa é construir o raciocínio proporcional sem recorrer a regras formais abstratas (como a regra de três simples, apresentada apenas nos anos finais). Assim, os alunos trabalham com situações do cotidiano nas quais a alteração na quantidade de um elemento provoca uma alteração correspondente e previsível em outro.\n\nNo **5º ano** do Ensino Fundamental, ainda no âmbito da unidade temática **Números**, o trabalho com variação proporcional é sistematizado por meio da habilidade “**EF05MA12 – Resolver problemas que envolvam variação de proporcionalidade direta entre duas grandezas, para associar a quantidade de um produto ao valor a pagar, alterar as quantidades de ingredientes de receitas, ampliar ou reduzir escala em mapas, entre outros”**. Nesse último ano da etapa dos Anos Iniciais, os estudantes são apresentados formalmente ao conceito de proporcionalidade direta, caracterizada pela relação entre duas grandezas que crescem ou diminuem juntas na mesma proporção.\n\nNo **6º ano**, abrindo os Anos Finais, esse conhecimento é aprofundado ainda dentro da unidade temática Números. A habilidade que orienta a prática é a “**EF06MA13 – Resolver e elaborar problemas que envolvam porcentagens, com base na ideia de proporcionalidade, sem fazer uso da 'regra de três', utilizando estratégias pessoais, cálculo mental e calculadora, em contextos de educação financeira, entre outros”.** O texto oficial reforça que o procedimento mecânico da \"regra de três\" ainda deve ser evitado. Dessa forma, o do trabalho com essa habilidade nesse ano de escolaridade se baseia na equivalência de frações e em estratégias multiplicativas.\n\nNo **7º ano**, ocorre uma importante transição de eixo curricular: o conceito de proporcionalidade deixa de ser trabalhado isoladamente no campo aritmético e passa a integrar a unidade temática Álgebra. A partir da habilidade “**EF07MA17 – Resolver e elaborar problemas que envolvam variação de proporcionalidade direta e de proporcionalidade inversa entre duas grandezas, utilizando sentença algébrica para expressar a relação entre elas”**, o estudante é introduzido ao conceito de proporcionalidade inversa e à diferenciação entre os dois tipos de variação proporcional. É nesse momento que se formalizam as sentenças algébricas e a aplicação da \"regra de três\", conectando o raciocínio proporcional à introdução da álgebra literal.\n\nNo **8º ano**, mantendo-se na unidade temática Álgebra, o conceito é expandido para a análise gráfica, tabular e funcional. A progressão se apoia nas habilidades **“EF08MA12 – Identificar a natureza da variação de duas grandezas, diretamente, inversamente proporcionais ou não proporcionais, expressando a relação existente por meio de sentença algébrica e representá-la no plano cartesiano”** e “**EF08MA13 - Resolver e elaborar problemas que envolvam grandezas diretamente ou inversamente proporcionais, por meio de estratégias variadas”**. Nessa etapa, os alunos aprendem não apenas a resolver problemas com variações proporcionais diretas e inversas, mas também a reconhecer relações não proporcionais e a traduzir essas grandezas em representações no plano cartesiano. A consolidação dessas habilidades é fundamental para a introdução, no ano de escolaridade seguinte, do conceito de função.\n\nNo **9º ano**, é esperado que as habilidades relacionadas aos conceitos e procedimentos sobre variação proporcional sejam consolidadas nesse ano de escolaridade final do Ensino Fundamental, permanecendo vinculada à unidade temática Álgebra. Isso se dá por meio da habilidade **“EF09MA08 – Resolver e elaborar problemas que envolvam relações de proporcionalidade direta e inversa entre duas ou mais grandezas, inclusive escalas, divisão em partes proporcionais e taxa de variação, em contextos socioculturais, ambientais e de outras áreas”**. Ao concluir essa etapa da Educação Básica, o estudante deve ser capaz de aplicar o raciocínio proporcional em contextos complexos e interdisciplinares, mobilizando múltiplas estratégias de resolução, inclusive a regra de três composta.",
+  "etapas": {
+    "1EF": {
+      "marca": "",
+      "codigo": "",
+      "texto": "",
+      "junta_marca": false,
+      "junta_habilidade": false
+    },
+    "2EF": {
+      "marca": "",
+      "codigo": "",
+      "texto": "",
+      "junta_marca": false,
+      "junta_habilidade": false
+    },
+    "3EF": {
+      "marca": "",
+      "codigo": "",
+      "texto": "",
+      "junta_marca": false,
+      "junta_habilidade": false
+    },
+    "4EF": {
+      "marca": "I",
+      "codigo": "EF04MA06",
+      "texto": "Resolver e elaborar problemas envolvendo diferentes significados da multiplicação (adição de parcelas iguais, organização retangular e proporcionalidade), utilizando estratégias diversas, como cálculo por estimativa, cálculo mental e algoritmos.",
+      "junta_marca": false,
+      "junta_habilidade": false
+    },
+    "5EF": {
+      "marca": "A",
+      "codigo": "EF05MA12",
+      "texto": "Resolver problemas que envolvam variação de proporcionalidade direta entre duas grandezas, para associar a quantidade de um produto ao valor a pagar, alterar as quantidades de ingredientes de receitas, ampliar ou reduzir escala em mapas, entre outros.",
+      "junta_marca": false,
+      "junta_habilidade": false
+    },
+    "6EF": {
+      "marca": "A",
+      "codigo": "EF06MA13",
+      "texto": "Resolver e elaborar problemas que envolvam porcentagens, com base na ideia de proporcionalidade, sem fazer uso da “regra de três”, utilizando estratégias pessoais, cálculo mental e calculadora, em contextos de educação financeira, entre outros.",
+      "junta_marca": false,
+      "junta_habilidade": false
+    },
+    "7EF": {
+      "marca": "A",
+      "codigo": "EF07MA17",
+      "texto": "Resolver e elaborar problemas que envolvam variação de proporcionalidade direta e de proporcionalidade inversa entre duas grandezas, utilizando sentença algébrica para expressar a relação entre elas.",
+      "junta_marca": false,
+      "junta_habilidade": false
+    },
+    "8EF": {
+      "marca": "A",
+      "codigo": "EF08MA12",
+      "texto": "Identificar a natureza da variação de duas grandezas, diretamente, inversamente proporcionais ou não proporcionais, expressando a relação existente por meio de sentença algébrica e representá-la no plano cartesiano. (EF08MA13) Resolver e elaborar problemas que envolvam grandezas diretamente ou inversamente proporcionais, por meio de estratégias variadas.",
+      "junta_marca": false,
+      "junta_habilidade": false
+    },
+    "9EF": {
+      "marca": "C",
+      "codigo": "EF09MA08",
+      "texto": "Resolver e elaborar problemas que envolvam relações de proporcionalidade direta e inversa entre duas ou mais grandezas, inclusive escalas, divisão em partes proporcionais e taxa de variação, em contextos socioculturais, ambientais e de outras áreas.",
+      "junta_marca": false,
+      "junta_habilidade": false
+    },
+    "1EM": {
+      "marca": "R",
+      "codigo": "",
+      "texto": "",
+      "junta_marca": false,
+      "junta_habilidade": false
+    },
+    "2EM": {
+      "marca": "R",
+      "codigo": "",
+      "texto": "",
+      "junta_marca": false,
+      "junta_habilidade": false
+    },
+    "3EM": {
+      "marca": "R",
+      "codigo": "",
+      "texto": "",
+      "junta_marca": false,
+      "junta_habilidade": false
+    }
+  },
+  "itens": [
+    {
+      "posicao": 1,
+      "etapa": "",
+      "descritor": "",
+      "habilidade": "Multiplicação com significado de proporcionalidade.",
+      "texto_alternativo": "Item do nível 1: Multiplicação com significado de proporcionalidade.",
+      "analise": "A tarefa avaliada por esse item demanda que o estudante compreenda que a situação apresentada pode ser resolvida por meio de uma multiplicação. Para chegar a essa operação, ele precisa, incialmente, inferir do enunciado que o vídeo teve a mesma quantidade de curtidas diárias. Ele também deve perceber que se em cada dia o vídeo obteve 1 008 curtidas, em 12 dias o vídeo terá doze vezes essa quantidade de curtidas. Em seguida, ele deve calcular corretamente essa operação (12 x 1 008), obtendo que, ao todo, nesses 12 dias, o vídeo obteve o total de 12 096 curtidas.\n\nEsse é o tipo de tarefa que aborda, de forma inicial, o conceito de proporcionalidade nos anos iniciais do Ensino Fundamental, a partir da operação de multiplicação. A partir de situações como a apresentada por este item, é esperado que os estudantes compreendam que **proporcionalidade** é a relação constante entre duas (ou mais) grandezas que variam de forma correspondente, de modo que a alteração de uma implica uma mudança previsível na outra. Ou seja:\n\n1 dia corresponde a 1 008 curtidas, que é resultado de 1 x 1 008;\n\n2 dias corresponde a 2 016 curtidas, que é o resultado de 2 x 1 008;\n\n3 dias corresponde a 3 024 curtidas, que é o resultado de 3 x 1 008;\n\n10 dias corresponde a 10 080 curtidas, que é o resultado de 10 x 1 008;\n\n12 dias corresponde a 12 096 curtidas, que é o resultado de 12 x 1 008, e assim sucessivamente.\n\nPara que o estudante progrida com relação a essa habilidade ao longo dos anos finais do ensino fundamental, é essencial que vençam o que é previsto para os anos iniciais do Ensino Fundamental. É importante que compreendam o conceito de proporcionalidade, que nos anos subsequentes serão sistematizados como grandezas diretamente e inversamente proporcionais, além de serem apresentados procedimentos de cálculo dessas grandezas.",
+      "imagem": "mt-outras-item-1.png"
+    },
+    {
+      "posicao": 2,
+      "etapa": "",
+      "descritor": "",
+      "habilidade": "Proporcionalidade direta.",
+      "texto_alternativo": "Item do nível 2: Proporcionalidade direta.",
+      "analise": "A tarefa avaliada por esse item demanda que o estudante compreenda que a situação apresentada envolve a relação entre a quantidade de carros e o tempo, dado em minutos, que estabelecem entre si uma relação de proporcionalidade direta. Ele deve chegar a essa constatação percebendo que quanto mais carros um funcionário lavar, mais tempo ele demandará para realizar o serviço, considerando que ele demora o mesmo tempo para lavar cada carro.\n\nMas, note que, diferente do item anterior, esse não envolve uma única operação de multiplicação. O enunciado não informa qual é a o tempo gasto pelo funcionário para lavar 1 carro. Assim, para resolver esse problema, ele pode calcular esse tempo, dividindo 180 por 6, obtendo que o funcionário demora 30 minutos para lavar cada carro. E, em seguida, ele pode efetuar a multiplicação entre 30 e 15, obtendo como resposta que esse funcionário demora 450 minutos para lavra 15 carros.\n\nContudo, na conclusão do Ensino Fundamental é esperado que o estudante já conheça outros procedimentos de cálculo de proporcionalidade, como a regra de três. Optando por esse procedimento, o estudante deve obter, por meio da relação de proporcionalidade a equação $6 \\cdot x = 180 \\cdot 15$. Resolvendo corretamente essa equação, ele deve obter 450 minutos como resposta.\n\nEsse exemplo evidencia a diferença de nível de complexidade entre os itens de acordo com o que a normativa curricular estabelece para cada etapa. Assim, reforçamos a importância de consolidação progressiva das habilidades, de forma que os estudantes não avancem levando consigo defasagens que impliquem no não desenvolvimento de outras habilidades. Nesse sentido, é importante destacar que proporcionalidade é um conceito transversal, que apoia o desenvolvimento de habilidade matemáticas de diferentes unidades temáticas.",
+      "imagem": "mt-outras-item-2.png"
+    },
+    {
+      "posicao": 3,
+      "etapa": "",
+      "descritor": "",
+      "habilidade": "Proporcionalidade indireta.",
+      "texto_alternativo": "Item do nível 3: Proporcionalidade indireta.",
+      "analise": "A tarefa proposta por esse item demanda que o estudante perceba uma relação de proporcionalidade entre as grandezas tempo e quantidade de tratores. Contudo, é essencial que ele infira que essa relação de proporcionalidade é inversa, visto que quanto mais tratores forem utilizados na colheita, menor será o tempo gasto nessa atividade. Dessa forma, ele deve estabelecer corretamente a relação entre essas grandezas, sabendo que “multiplicar cruzado” só vale para grandezas diretamente proporcionais. No caso das grandezas inversamente proporcionais devemos multiplicar em linha.\n\nAssim, o estudante deve obter a equação $40 \\cdot x = 12 \\cdot 60$. Calculando corretamente essa equação, ele deve obter que são necessários 18 tratores para realizar a colheita em 40 horas.\n\nNote que essa tarefa é mais complexa do que as tarefas anteriores visto que aborda um conceito de proporcionalidade diferente daquele com o qual os estudantes vinham trabalhando desde os anos iniciais do Ensino Fundamental, até o 7º ano, quando é trabalhada a ideia de proporcionalidade inversa.",
+      "imagem": "mt-outras-item-3.png"
+    },
+    {
+      "posicao": 4,
+      "etapa": "",
+      "descritor": "",
+      "habilidade": "Proporcionalidade direta e proporcionalidade indireta.",
+      "texto_alternativo": "Item do nível 4: Proporcionalidade direta e proporcionalidade indireta.",
+      "analise": "A tarefa proposta por esse item envolve três grandezas que estabelecem entre si relações de proporcionalidade direta. Para solucioná-la, o estudante precisa identificar essas grandezas (quantidade de garrafas, quantidade de máquinas e tempo de produção) e relacioná-las. Assim, ele deve identificar que $\\dfrac{600}{x} = \\dfrac{2}{3} \\cdot \\dfrac{4}{5}$. Calculando corretamente essa equação, ele deve obter que 3 máquinas, trabalhando por 5 horas, enchem 1 125 garrafas de suco.\n\nNote que a complexidade dessa tarefa consiste na quantidade de grandezas relacionadas. Assim, para solucioná-la, o estudante não utiliza a regra de três simples, mas sim a regra de três composta, conforme estabelece a normativa curricular para o 9º ano.",
+      "imagem": "mt-outras-item-4.png"
+    }
+  ]
+}

@@ -1,10 +1,12 @@
 """Regra dos templates de texto comum ao admin e à tela B: seções do F2, rótulos, impacto e as migrações 0023, 0025,
-0028, 0031 e 0034."""
+0028, 0031, 0034 e 0035."""
 
 import importlib
+import re
 
 from django.apps import apps
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.test import SimpleTestCase, TestCase
 
 from nucleo import texto
@@ -293,6 +295,87 @@ class Migracao0031Test(TestCase):
             sorted(RevistaSecao.objects.filter(revista_fasciculo=rf).values_list("secao", "texto")),
             [("tarefas-fechamento-alfa", "Meu."), ("tarefas-fechamento-outras", "Meu.")],
         )
+
+
+class Migracao0035Test(TestCase):
+    """D-317: o MT recebe o "Agora é com você" de Outras do Word de 30/11 e fica com as 2 seções de "Fechamento das
+    tarefas" vazias. Importa a migração."""
+
+    def setUp(self):
+        self.mod = importlib.import_module("nucleo.migrations.0035_textos_f2_mt")
+        Mundo.montar(self)
+        m = self.mod
+        self.antes = (
+            "## abertura\nA\n\nOlá.\n\n"
+            f"## tarefas-fechamento-alfa\nFechamento das tarefas\n\n{m.TAREFAS_ANTIGO}\n\n"
+            f"## tarefas-fechamento-outras\nFechamento das tarefas\n\n{m.TAREFAS_ANTIGO}\n\n"
+            "## fechamento-alfa\nAgora é com você\n\nAlfa.\n\n"
+            f"## fechamento-outras\nAgora é com você\n\n{m.FECHAMENTO_ANTIGO}\n"
+        )
+        for cc in ("LP", "MT"):
+            TemplateVersao.objects.create(template=self.templates[cc, "F2"], numero=2, texto=self.antes)
+
+    def migrar(self):
+        self.mod.frente(apps, None)
+
+    def secoes_mt(self):
+        return texto.secoes(versao_atual(self.templates["MT", "F2"].pk).texto)
+
+    def test_mt_troca_as_secoes_e_e_idempotente(self):
+        self.migrar()
+        self.migrar()
+        self.assertEqual(versao_atual(self.templates["MT", "F2"].pk).numero, 3)
+        s = self.secoes_mt()
+        self.assertEqual(s["abertura"], ("A", "Olá."))
+        self.assertEqual(s["fechamento-alfa"], ("Agora é com você", "Alfa."))
+        self.assertIn("Referencial Curricular da Rede", s["fechamento-outras"][1])
+        self.assertIn("[**Acesse aqui** o template do Infográfico.](#pendente)", s["fechamento-outras"][1])
+        self.assertEqual(s["tarefas-fechamento-alfa"], ("Fechamento das tarefas", ""))
+        self.assertEqual(s["tarefas-fechamento-outras"], ("Fechamento das tarefas", ""))
+        for _, corpo in s.values():
+            if corpo:
+                texto.validar_corpo(corpo)
+
+    def test_lp_nao_muda(self):
+        self.migrar()
+        self.assertEqual(versao_atual(self.templates["LP", "F2"].pk).numero, 2)
+
+    def test_secao_editada_na_tela_fica(self):
+        TemplateVersao.objects.create(
+            template=self.templates["MT", "F2"], numero=3, texto=self.antes.replace("Essa trajetória", "Editada", 1)
+        )
+        self.migrar()
+        s = self.secoes_mt()
+        self.assertTrue(s["tarefas-fechamento-alfa"][1].startswith("Editada"))  # a editada fica
+        self.assertEqual(s["tarefas-fechamento-outras"][1], "")  # a que era o seed esvazia
+
+    def test_copias_da_revista(self):
+        rf = RevistaFasciculo.objects.get(revista=self.go["MT"], fasciculo="F2")
+        tpl, v = self.templates["MT", "F2"], versao_atual(self.templates["MT", "F2"].pk)
+
+        def copia(secao, corpo):
+            return RevistaSecao.objects.create(revista_fasciculo=rf, template=tpl, secao=secao, texto=corpo, template_versao=v)
+
+        copia("fechamento-outras", self.mod.FECHAMENTO_ANTIGO)
+        copia("tarefas-fechamento-alfa", self.mod.TAREFAS_ANTIGO)
+        copia("tarefas-fechamento-outras", "Meu.")
+        copia("abertura", "Meu.")
+        self.migrar()
+        copias = dict(RevistaSecao.objects.filter(revista_fasciculo=rf).values_list("secao", "texto"))
+        # a de tarefas igual ao antigo foi apagada; as editadas ficam
+        self.assertEqual(copias, {"fechamento-outras": self.mod.FECHAMENTO_NOVO, "tarefas-fechamento-outras": "Meu.",
+                                  "abertura": "Meu."})  # fmt: skip
+
+    def test_seed_e_a_regra_de_secao_opcional(self):
+        seed = AVISO.sub("", (SEED / "f2-mt.hbs").read_text(encoding="utf-8-sig"))
+        s = texto.secoes(seed)
+        self.assertEqual(s["fechamento-outras"][1], self.mod.FECHAMENTO_NOVO)
+        self.assertEqual(s["tarefas-fechamento-alfa"], ("Fechamento das tarefas", ""))
+        self.assertEqual(s["tarefas-fechamento-outras"], ("Fechamento das tarefas", ""))
+        texto.validar(seed, "F2")  # D-317: as duas seções opcionais passam vazias
+        sem_abertura = re.sub(r"(## abertura\n[^\n]*\n)\n.*?(?=^## )", r"\1\n", seed, count=1, flags=re.S | re.M)
+        with self.assertRaisesMessage(ValidationError, "Seção abertura: corpo vazio."):
+            texto.validar(sem_abertura, "F2")  # as demais seções continuam obrigatórias
 
 
 class Migracao0034Test(TestCase):
