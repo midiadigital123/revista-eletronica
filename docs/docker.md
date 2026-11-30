@@ -64,6 +64,27 @@ docker compose exec db pg_dump -U revista revista > backup-$(date +%F).sql
 docker compose exec -T db psql -U revista revista < backup-AAAA-MM-DD.sql
 ```
 
+## Levar os dados de uma máquina para outra (D-320)
+
+O `pg_dump` leva os usuários junto, quebra ids de usuário entre máquinas e não leva `app/media/` (capas, itens, infográficos, PDFs de atividades). Para portar, use os três comandos; eles nunca tocam em usuários, grupos e senhas (as FKs de usuário viajam como `username`):
+
+```bash
+# máquina A: gera o .zip (dados do nucleo + media/), sem usuários
+docker compose run --rm app python manage.py exportar_banco /app/backup.zip     # cai em app/backup.zip
+
+# máquina B: os usuários precisam existir (criar_usuarios); depois esvazia e preenche
+docker compose run --rm app python manage.py limpar_banco --confirmar           # apaga nucleo + media/
+docker compose run --rm app python manage.py preencher_banco /app/backup.zip
+
+# alternativa sem arquivo: carga dos seeds do repositório (cadastros, templates, infográficos; matriz só com --pdfs)
+docker compose run --rm -v "$PWD/docs/fontes/2025/PDFs Matriz Comunitária:/pdfs:ro" app \
+  python manage.py preencher_banco --seeds --ano 2026 --usuario <username> --pdfs /pdfs
+```
+
+- `preencher_banco` recusa banco com dados (rode `limpar_banco`), zip de outra migração (rode `migrate`) e usuário ausente (nada é gravado).
+- `limpar_banco` apaga também `app/media/`. `Bloqueio` (expira em 30 s) não entra na exportação.
+- `--seeds` não leva o que foi criado à mão (projetos, cortes, revistas, validações, capas): para isso, use o .zip.
+
 ## Troubleshooting
 
 - **Porta 8000 já em uso:** `APP_PORT=8002 docker compose up -d app`, ou outro nome de projeto com `-p`.
