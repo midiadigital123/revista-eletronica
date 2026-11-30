@@ -8,8 +8,8 @@
 ## Doing
 
 ## Review
-- **K-059** Fórmula LaTeX `$...$` no texto (clique do F2 de MT) vira MathML nativo (`feat/formula-mt`); `\dfrac` dá a fração em tamanho cheio · suíte 1133 OK; conferido no modal de MT Alfa; na `integ/formula-mt` (`acad1f7`), espera o ok para a `main` · D-314 · 2026-11-30
 ## Done
+- **K-059** Fórmula LaTeX `$...$` no texto (clique do F2 de MT) vira MathML nativo (`feat/formula-mt`); `\dfrac` dá a fração em tamanho cheio · suíte 1133 OK; conferido no modal de MT Alfa; na `main` (`d2973e8`, sem push); imagem do dev reconstruída · D-314 · 2026-11-30
 - **K-058** Refazer a extração do design system do Figma sobre a biblioteca nova (`feat/design-system-v2`, worktree `../revista-express-ds`): tokens renomeados, Montserrat, node-ids novos, propostas da "Revisão da biblioteca" · conferido contra o Figma e no navegador; na `main` com push (`b3beefb`); worktree extra apagada · insumo da K-048 · 2026-11-27 · D-313
 - **K-057** F2 de MT Alfa preenchido pelo Word da Pedagógica (conversor de MT, `mt-alfa.json`, carga) e "Agora é com você" por tipo (`fechamento-alfa`/`-outras`, migração 0034) (`feat/f2-mt-alfa`) · D-311, D-312 · suíte 1126 OK; E2E 178 passaram; na `main` com push · 2026-11-27
 - **K-056** F2: `tarefas-fechamento` por tipo (Alfa/Outras) com os textos novos dos Word de LP, link no Markdown restrito ("Acesse aqui o template do Infográfico", URL pendente) e PDF das atividades por ano × componente × tipo, com link "Acesse aqui as atividades"; enviar, trocar, baixar e remover (lixeira com modal) em cartões com área de soltar e permissões próprias (`feat/f2-fechamento`) · D-306 a D-310 · suíte 1121 OK; na `integ/f2-fechamento` · suíte 1126 OK; E2E 178 passaram; na `main` com push · 2026-11-27

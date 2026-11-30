@@ -2,14 +2,14 @@
 
 ## Estado atual
 <!-- sobrescrever a cada atualização -->
-Passo 5 de 5 (K-059 na `integ/formula-mt`, `acad1f7`; `feat/formula-mt` na worktree `../revista-express-trabalho`): fórmula LaTeX `$...$` no texto vira MathML (D-314); suíte Django 1133 OK (9 pulados). Outra sessão em paralelo faz o card do referencial na `../revista-express-cartao` (`feat/f2-cartao-referencial`, usa D-315/K-060 em diante).
+K-059 na `main` (`d2973e8`, sem push), via `feat/formula-mt` → `integ/formula-mt` na worktree `../revista-express-trabalho`): fórmula LaTeX `$...$` no texto vira MathML (D-314); suíte Django 1133 OK (9 pulados). Outra sessão em paralelo faz o card do referencial na `../revista-express-cartao` (`feat/f2-cartao-referencial`, usa D-315/K-060 em diante).
 Funcionando: `renderizar("$\frac{6}{180} = \frac{15}{x}$")` sai MathML com `alttext`; impresso recebe o LaTeX; "R$ 5", "R$5,00" e "$5 a $10" não viram fórmula; `\href`/`\style` sem atributo; ajuda do editor de templates cita a sintaxe.
 Conferido no navegador: modal ❶ de MT Alfa com `\frac` (pequena) e `\dfrac` (tamanho cheio), sem gravar no banco (rollback).
-Quebrado/pendente: merge na `main` espera o ok do usuário; antes: URL do template do infográfico (`#pendente`); Word de MT Outras; `tarefas-fechamento-alfa` de MT.
+Quebrado/pendente: push da `main`; imagem do dev (8000) já reconstruída com o `latex2mathml`; antes: URL do template do infográfico (`#pendente`); Word de MT Outras; `tarefas-fechamento-alfa` de MT.
 
 ## Próxima ação
 <!-- sobrescrever: UMA ação concreta -->
-Usuário: dar o ok para mesclar a `integ/formula-mt` na `main`.
+Usuário: decidir se faz o push da `main` (K-059).
 
 ## Plano
 <!-- plano completo: plans/revista-express-django.md -->
@@ -3308,3 +3308,4 @@ Ver `kanban.md` (skill `kanban`; S01–S18 e fases do F2 migrados para cards em 
 - Pergunta: fórmula no texto do clique do F2 de MT; plano aprovado; K-059 em Doing, D-314.
 - Duas sessões trocaram de branch na mesma worktree `trabalho`; separadas: a do card do referencial foi para `../revista-express-cartao`.
 - Suíte 1133 OK; commit `ed0fcc7` (código + learning l-e5bccccf) e merge na `integ/formula-mt` (`acad1f7`); K-059 em Review.
+- K-059 na `main` (`d2973e8`, ok do usuário); imagem do dev reconstruída (app 8000 responde); K-059 em Done.
