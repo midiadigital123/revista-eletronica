@@ -2,14 +2,16 @@
 
 ## Estado atual
 <!-- sobrescrever a cada atualização -->
-K-061 (D-316) na `main` com push (`5e53eac`), via `feat/f2-cartao-respiro` → `integ/f2-cartao-respiro` na worktree `../revista-express-ajuste` (commit `5b2c2af`): o card do referencial ganhou respiro de 24 (era 12) abaixo da legenda, a pedido do usuário; a Progressão e o viewBox descem mais 12 (853,7). Testes de F2, zip e páginas OK (69); conferido no navegador (LP Alfa).
-Antes: K-060 (D-315) e K-059 (D-314) na `main` com push; suíte Django 1133 OK (9 pulados).
-Funcionando: card abaixo da legenda com 24 de respiro; sem clique nem modal.
-Quebrado/pendente: suíte Django inteira e E2E não rodados nesta branch; URL do template do infográfico (`#pendente`); Word de MT Outras; `tarefas-fechamento-alfa` de MT.
+K-062 (D-317) na `integ/f2-mt-outras` (worktree `../revista-express-trabalho`; commits `360cb13` seed e `529f7f3` fechamento, mais este de docs; `main` aguarda o "ok" do usuário): Word de MT Outras Etapas (30/11) vira seed (`mt-outras.json` + 4 PNG, equações em LaTeX), "Agora é com você" de MT Outras com o texto do Word, e "Fechamento das tarefas" (Alfa e Outras) de MT vazio, por seção opcional. Migração 0035 aplicada no banco da 8002. Suíte Django 1142 OK (9 pulados), `makemigrations --check` limpo.
+Antes: K-061 (D-316), K-060 (D-315) e K-059 (D-314) na `main` com push.
+Funcionando: o seed de MT Outras valida; a cascata cria o infográfico de MT Outras já preenchido; o template de MT salva com as 2 seções de tarefas vazias; a página F2 não mostra o bloco vazio.
+Carga na 8002 (rodada pelo usuário em 30/11): `mt-outras.json` preencheu os 31 infográficos de MT Outras (1271 campos, 0 revistas perderam o Validado); LP e MT Alfa sem mudança. Conferido pelo HTML do preview (revista 2, MT): 12 etapas com marcas `---IAAAACRRR`, 4 itens com imagem, 3 fórmulas em MathML, sem o bloco "Fechamento das tarefas" e com o "Agora é com você" novo.
+Conferido no navegador pelo usuário (8002, `/preview/2/f2/outras/`, 30/11): modal "Nível 4" com a fração `600/x = 2/3 · 4/5` em tamanho cheio, 4 níveis com a habilidade, sem o bloco "Fechamento das tarefas".
+Quebrado/pendente: E2E não rodado; `main` e banco do 8000 (migrar e `carregar_infograficos`) só depois do "ok" do usuário; URL do template do infográfico (`#pendente`); confirmar o parágrafo do "3º ano" no fechamento de MT Outras.
 
 ## Próxima ação
 <!-- sobrescrever: UMA ação concreta -->
-Mandar à Pedagógica as 3 perguntas em aberto do F2 (URL do template do infográfico, Word de MT Outras, `tarefas-fechamento-alfa` de MT).
+Dizer "ok para a main" (ou "rode o E2E antes") para eu mesclar a `integ/f2-mt-outras` na `main`.
 
 ## Plano
 <!-- plano completo: plans/revista-express-django.md -->
@@ -2575,10 +2577,19 @@ Ver `kanban.md` (skill `kanban`; S01–S18 e fases do F2 migrados para cards em 
 - **Arquivos afetados:** `app/nucleo/servicos/f2.py`, `app/nucleo/tests/test_f2.py`, `app/e2e/fixtures/pagina/f2-*.html`, `app/e2e/fixtures/revista.zip`
 - **Status:** ativa
 
+### D-317 — MT Outras Etapas preenchido pelo Word de 30/11; "Fechamento das tarefas" de MT vazio (2026-11-30 12:30)
+- **Contexto:** chegou `CURRÍCULO E AVALIAÇÃO_AF e EM_MT.docx` (MT Outras Etapas). Só LP e MT Alfa nasciam preenchidos (D-298, D-311). Pelo Word: referencial 4EF–9EF, progressão com "-" em 1EF–3EF, 4 itens por nível, uma equação como objeto do Word (item 4) e duas em negrito (itens 2 e 3), e "Agora é com você" igual ao do Alfa. A Pedagógica respondeu que MT não tem "Fechamento das tarefas" (Alfa nem Outras).
+- **Decisão:** (1) `converter_mt` lê o "-" como etapa sem marca e converte as equações em `$LaTeX$` (objeto do Word → `\dfrac`/`\cdot`; negrito só de dígitos, `x` e operadores → `\cdot`); estrutura que não conhece (raiz, potência) para com erro. Seed `mt-outras.json` + 4 PNG; o Word fica em `docs/fontes/2026/`. (2) `fechamento-outras` de MT recebe o texto do Word, como está, com o link `#pendente` (escolha do usuário; o parágrafo do 3º ano fica como pendência). (3) `tarefas-fechamento-alfa` e `-outras` de MT ficam no template só com o título, sem corpo, para a Pedagógica preencher se mudarem de ideia (proposta do usuário): `texto.SECOES_OPCIONAIS` libera o corpo vazio só nessas duas, em todo F2 (a validação não separa por componente); o editor por seção (`form_para_corpo`) escreve a seção vazia só com o título, como nos seeds. (4) Migração 0035 (`0035_textos_f2_mt`): versão nova do template de MT com as 3 seções trocadas, só onde ainda é o texto antigo do seed; cópia de revista igual ao antigo recebe o texto novo (fechamento) ou é apagada (tarefas, que ficam vazias); cópia editada fica.
+- **Motivo:** o mecanismo do seed já é por componente e tipo, então um JSON a mais basta; o campo vazio mantém a porta aberta sem texto inventado.
+- **Descartadas:** copiar o fechamento sem o parágrafo do 3º ano — o usuário preferiu o texto literal; remover as 2 seções só de MT — `SECOES_F2` vale para todo F2 e o usuário quer o campo lá; espaço ou curinga no corpo — esconde a regra; converter "12 x 1 008" do item 1 — são contas da prosa, não equações.
+- **Arquivos afetados:** `scripts/docx_infografico.py`, `app/templates_seed/2026/infograficos/mt-outras*`, `app/templates_seed/2026/f2-mt.hbs`, `app/nucleo/texto.py`, `app/nucleo/templates_texto.py`, `app/nucleo/migrations/0035_textos_f2_mt.py`, `docs/fontes/2026/curriculo-e-avaliacao-mt-2026-outras.docx`, `docs/regras-de-negocio.md`, `README.md`, testes `test_seed_infograficos`, `test_cascata_infografico`, `test_carregar_infograficos`, `test_templates_texto`
+- **Status:** ativa
+
 ## Perguntas em aberto
+- [ ] (30/11, D-317) O "Agora é com você" de MT Outras Etapas veio igual ao do Alfa: cita "estudantes do 3º ano" e "Referencial Curricular da Rede" (o texto antigo dizia "referencial curricular do estado"). Confirmar que é isso mesmo — depende de: Pedagógica
 - [ ] (27/11, D-307) URL do "template do Infográfico" (link sai `#pendente` até lá) — depende de: Pedagógica
-- [ ] (27/11, D-312) `tarefas-fechamento-alfa` de MT repete o texto de LP (escolha do usuário: fica assim até a Pedagógica dizer qual é) — depende de: Pedagógica
-- [ ] (27/11, D-306; Alfa chegou em 27/11, D-311) Word de MT Outras Etapas com os textos novos: o usuário confirmou que MT também difere por tipo; até chegarem, `tarefas-fechamento-alfa` e `-outras` de MT repetem o texto atual — depende de: Pedagógica
+- [x] (27/11, D-312; respondida em 30/11, D-317: MT não tem esse texto; as seções ficam vazias no template) `tarefas-fechamento-alfa` de MT repete o texto de LP — depende de: Pedagógica
+- [x] (27/11, D-306; Alfa em 27/11, D-311; Outras chegou em 30/11, D-317) Word de MT Outras Etapas com os textos novos — depende de: Pedagógica
 - [ ] `spacing/4xl` e `spacing/5xl` valem os dois 32 px no Figma: qual é o certo? — depende de: time de design (antes de adotar a escala na K-048)
 - [x] (24/11, Pedagógica via chat; respondida em 24/11 pela D-288: cópia da etapa × componente pelo botão "Editar só neste projeto", com vínculo e revisão) Requisito novo: descritores e outros elementos da Comunitária precisam ser editáveis **por projeto**, em qualquer projeto (não só CE, Joinville e ES). A Luciana respondeu que **todos** os elementos (descritor, tarefa, arquivo do item, BNCC, pré-requisitos) são editáveis localmente por projeto — depende de: Otavio
 - [x] (24/11, D-290; respondida em 24/11: segue a ordem do editor, D-291) A ordem dos descritores na revista é alfabética pelo código (D011 vem antes de D02), não a ordem arrastada no editor. É o que a Pedagógica quer? — depende de: Otavio
@@ -2689,6 +2700,11 @@ Ver `kanban.md` (skill `kanban`; S01–S18 e fases do F2 migrados para cards em 
 - [ ] (18/11, D-273) Unificar os dois jeitos de "voltar" (link simples em 13 telas × trilha em `<nav>` em 2, a mais acessível)? Muda o visual das 13 — depende de: Otavio
 
 ## Sessões
+### 2026-11-30 12:00
+- K-062: Word de MT Outras (30/11) → seed, "Agora é com você" de Outras e "Fechamento das tarefas" de MT vazio (D-317). Branch `feat/f2-mt-outras` (de `integ/f2-mt-outras`, da `main`) na worktree `../revista-express-trabalho` (8002), sem commit.
+- Equações do Word em LaTeX (a do item 4 era objeto do Word e sumia sem aviso; as dos itens 2 e 3, texto em negrito). A suíte inteira achou um erro do editor por seção com corpo vazio, corrigido na raiz. Suíte 1142 OK; migração 0035 aplicada na 8002.
+- "Commite e mescle na integ": `trail check` com 13 apontamentos de coincidência de palavras (justificados na mensagem do commit); commits `360cb13` (seed, conversor, testes, README, learning) e `529f7f3` (seções opcionais, migração 0035, docs), mais o de `state.md` e `kanban.md`; merge na `integ/f2-mt-outras`. Conferência no navegador pelo usuário: modal "Nível 4" com a fração certa.
+- `carregar_infograficos` na 8002 foi negado pelo classificador de permissões; o usuário rodou o comando: 31 infográficos de MT Outras, 1271 campos preenchidos, 0 revistas perderam o Validado. Conferência pelo HTML do preview (`/preview/2/f2/outras/` e `/alfa/`) com o cliente de teste do Django.
 ### 2026-11-27 21:00
 - Extração do design system refeita (D-313, K-058) na worktree extra `../revista-express-ds` (`feat/design-system-v2` ← `integ/design-system-v2` ← `main`), porque a worktree de trabalho está com a `feat/f2-mt-alfa` sem commit.
 - 115 variáveis do Figma conferidas uma a uma contra o `tokens.css`; nenhum `var()` sem definição; 4 páginas abertas no navegador sem âncora nem ícone quebrado.
