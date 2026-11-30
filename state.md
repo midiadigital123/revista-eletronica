@@ -2,16 +2,16 @@
 
 ## Estado atual
 <!-- sobrescrever a cada atualização -->
-K-062 (D-317) na `integ/f2-mt-outras` (worktree `../revista-express-trabalho`; commits `360cb13` seed e `529f7f3` fechamento, mais este de docs; `main` aguarda o "ok" do usuário): Word de MT Outras Etapas (30/11) vira seed (`mt-outras.json` + 4 PNG, equações em LaTeX), "Agora é com você" de MT Outras com o texto do Word, e "Fechamento das tarefas" (Alfa e Outras) de MT vazio, por seção opcional. Migração 0035 aplicada no banco da 8002. Suíte Django 1142 OK (9 pulados), `makemigrations --check` limpo.
+K-062 (D-317) na `main` (merge `2c6205d`, sem push), via `feat/f2-mt-outras` → `integ/f2-mt-outras` na worktree `../revista-express-trabalho` (commits `360cb13` seed e `529f7f3` fechamento): Word de MT Outras Etapas (30/11) vira seed (`mt-outras.json` + 4 PNG, equações em LaTeX), "Agora é com você" de MT Outras com o texto do Word, e "Fechamento das tarefas" (Alfa e Outras) de MT vazio, por seção opcional. Migração 0035 aplicada no banco da 8002. Suíte Django 1142 OK (9 pulados), `makemigrations --check` limpo.
 Antes: K-061 (D-316), K-060 (D-315) e K-059 (D-314) na `main` com push.
 Funcionando: o seed de MT Outras valida; a cascata cria o infográfico de MT Outras já preenchido; o template de MT salva com as 2 seções de tarefas vazias; a página F2 não mostra o bloco vazio.
 Carga na 8002 (rodada pelo usuário em 30/11): `mt-outras.json` preencheu os 31 infográficos de MT Outras (1271 campos, 0 revistas perderam o Validado); LP e MT Alfa sem mudança. Conferido pelo HTML do preview (revista 2, MT): 12 etapas com marcas `---IAAAACRRR`, 4 itens com imagem, 3 fórmulas em MathML, sem o bloco "Fechamento das tarefas" e com o "Agora é com você" novo.
 Conferido no navegador pelo usuário (8002, `/preview/2/f2/outras/`, 30/11): modal "Nível 4" com a fração `600/x = 2/3 · 4/5` em tamanho cheio, 4 níveis com a habilidade, sem o bloco "Fechamento das tarefas".
-Quebrado/pendente: E2E não rodado; `main` e banco do 8000 (migrar e `carregar_infograficos`) só depois do "ok" do usuário; URL do template do infográfico (`#pendente`); confirmar o parágrafo do "3º ano" no fechamento de MT Outras.
+Quebrado/pendente: E2E não rodado; push da `main` não feito; banco do 8000 sem a migração 0035 e sem `carregar_infograficos`; 2 learnings novos na worktree `../revista-express-trabalho` sem commit; URL do template do infográfico (`#pendente`); confirmar o parágrafo do "3º ano" no fechamento de MT Outras.
 
 ## Próxima ação
 <!-- sobrescrever: UMA ação concreta -->
-Dizer "ok para a main" (ou "rode o E2E antes") para eu mesclar a `integ/f2-mt-outras` na `main`.
+Rodar no banco do 8000: `docker compose run --rm app python manage.py migrate` e `carregar_infograficos --ano 2026 --usuario admin` (ou dizer "publique" para eu dar o push da `main`).
 
 ## Plano
 <!-- plano completo: plans/revista-express-django.md -->
@@ -2704,6 +2704,7 @@ Ver `kanban.md` (skill `kanban`; S01–S18 e fases do F2 migrados para cards em 
 - K-062: Word de MT Outras (30/11) → seed, "Agora é com você" de Outras e "Fechamento das tarefas" de MT vazio (D-317). Branch `feat/f2-mt-outras` (de `integ/f2-mt-outras`, da `main`) na worktree `../revista-express-trabalho` (8002), sem commit.
 - Equações do Word em LaTeX (a do item 4 era objeto do Word e sumia sem aviso; as dos itens 2 e 3, texto em negrito). A suíte inteira achou um erro do editor por seção com corpo vazio, corrigido na raiz. Suíte 1142 OK; migração 0035 aplicada na 8002.
 - "Commite e mescle na integ": `trail check` com 13 apontamentos de coincidência de palavras (justificados na mensagem do commit); commits `360cb13` (seed, conversor, testes, README, learning) e `529f7f3` (seções opcionais, migração 0035, docs), mais o de `state.md` e `kanban.md`; merge na `integ/f2-mt-outras`. Conferência no navegador pelo usuário: modal "Nível 4" com a fração certa.
+- "Ok para a main": `integ/f2-mt-outras` mesclada na `main` (`2c6205d`, merge `--no-ff`, sem push). Worktree e branches do K-062 de pé.
 - `carregar_infograficos` na 8002 foi negado pelo classificador de permissões; o usuário rodou o comando: 31 infográficos de MT Outras, 1271 campos preenchidos, 0 revistas perderam o Validado. Conferência pelo HTML do preview (`/preview/2/f2/outras/` e `/alfa/`) com o cliente de teste do Django.
 ### 2026-11-27 21:00
 - Extração do design system refeita (D-313, K-058) na worktree extra `../revista-express-ds` (`feat/design-system-v2` ← `integ/design-system-v2` ← `main`), porque a worktree de trabalho está com a `feat/f2-mt-alfa` sem commit.
