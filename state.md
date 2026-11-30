@@ -2,14 +2,14 @@
 
 ## Estado atual
 <!-- sobrescrever a cada atualização -->
-K-058 (D-313) na `main` com push (`c649a31`): extração v2 do design system do Figma em `docs/design-system-figma/`, tokens por papel, Montserrat, propostas da revisão da biblioteca.
-Antes: K-056 e K-057 (D-306 a D-312) na `main` com push, via `feat/f2-mt-alfa` → `integ/f2-fechamento`; suíte Django 1126 OK (9 pulados). Migrações 0031 a 0034 e carga do seed aplicadas no banco da 8002; no dev (8000) também (MT Alfa 1276 campos). E2E inteiro na stack isolada: 178 passaram, 0 pulados.
-Funcionando: MT Alfa preenchido pelo Word (29 revistas na 8002): habilidade, referencial 1EF–7EF, marcas até 3EM, 4 níveis com imagem e análise; "Agora é com você" por tipo (MT Alfa com os 2 parágrafos do 3º ano e o link); LP sem mudança visual. Conferido no navegador (preview 2 e 1). Antes: K-056 na `integ/f2-fechamento`, suíte 1121 OK.
-Quebrado/pendente: URL do template do infográfico (`#pendente`); Word de MT Outras; `tarefas-fechamento-alfa` de MT.
+K-060 (D-315) commitada (`5fb3495`) na `feat/f2-cartao-referencial` e mesclada na `integ/f2-cartao-referencial` (worktree `../revista-express-cartao`), fora da `main`: card decorativo "Consulte também o Referencial Curricular da Rede." no F2 de LP e MT, abaixo da legenda da tabela de habilidades. Suíte Django 1127 OK (9 pulados); gabaritos do zip e das páginas regerados; conferido no navegador (LP Alfa).
+Antes: K-058 (D-313) na `main` com push (`c649a31`); K-056 e K-057 (D-306 a D-312) na `main`, E2E inteiro 178 passaram.
+Funcionando: o SVG do F2 traz o card (cinza `#f2f2f2`, círculo amarelo com lâmpada, 2 linhas de 9 px) logo abaixo da legenda; a Progressão e o viewBox descem 48 px (841,7). Sem clique nem modal.
+Quebrado/pendente: E2E da stack isolada ainda não rodado nesta branch; URL do template do infográfico (`#pendente`); Word de MT Outras; `tarefas-fechamento-alfa` de MT.
 
 ## Próxima ação
 <!-- sobrescrever: UMA ação concreta -->
-Mandar à Pedagógica as 3 perguntas em aberto do F2 (URL do template do infográfico, Word de MT Outras, `tarefas-fechamento-alfa` de MT).
+Rodar o E2E inteiro na stack isolada sobre a `integ/f2-cartao-referencial` (`docs/e2e.md`); com ele verde, pedir o "ok" para mesclar na `main`.
 
 ## Plano
 <!-- plano completo: plans/revista-express-django.md -->
@@ -2551,6 +2551,15 @@ Ver `kanban.md` (skill `kanban`; S01–S18 e fases do F2 migrados para cards em 
 - **Nota:** nasceu na branch como D-306 e K-056; renumerada para D-313 e K-058 ao trazer a `main`, que já usava esses números. O commit `5efc53e` e o learning l-9d870116 citam "D-306": é esta decisão (learning não se edita).
 - **Status:** ativa
 
+### D-315 — Card "Consulte também o Referencial Curricular da Rede." no F2 (2026-11-30 10:30)
+- **Contexto:** a Pedagógica entregou o infográfico editorado (`INFOGRAFICO ATUALIZADO.pdf`) com um card abaixo da tabela "Descrição das habilidades na BNCC"; o usuário pediu o mesmo no SVG, em LP e MT, sem clique nem modal ("só perfumaria").
+- **Decisão:** texto fixo no `f2.svg`, dentro de `f2-habilidades`, logo abaixo da legenda (a legenda fica onde está, por escolha do usuário): caixa `#f2f2f2` 150,6 × 35,5 alinhada ao fim do fio da tabela, círculo `#ffed00` na borda esquerda com a lâmpada do PDF (glifo FontAwesome), duas linhas a 9 px. Medidas tiradas do PDF (escala 0,666751). `CAIXA["habilidades"]` 480 → 528 (inteiro, por causa do "589.0" da D-300): a Progressão e o viewBox descem 48 px (793,7 → 841,7 com Progressão ligada). `cartao_y = LEGENDA_Y + CARTAO_DESCE + cresceu`, então o card acompanha a tabela quando ela cresce.
+- **Motivo:** LP e MT usam o mesmo `f2.svg`; texto fixo não entra no resolvido nem no hash do "Validado". Sem recurso editável, não há operação inversa (exceção explícita do usuário).
+- **Descartadas:** trocar a legenda pelo card (como no PDF) — o usuário quis manter a legenda; campo editável por revista — é perfumaria, texto único; `<foreignObject>` — duas linhas fixas cabem em `<text>`.
+- **Arquivos afetados:** `app/nucleo/templates/revista/f2.svg`, `app/nucleo/servicos/f2.py`, `app/nucleo/tests/test_f2.py`, `app/e2e/fixtures/pagina/f2-*.html`, `app/e2e/fixtures/revista.zip`
+- **Nota:** numerada D-315 e K-060 por combinação com a sessão da fórmula no clique do F2, que usa D-314 e K-059.
+- **Status:** ativa
+
 ## Perguntas em aberto
 - [ ] (27/11, D-307) URL do "template do Infográfico" (link sai `#pendente` até lá) — depende de: Pedagógica
 - [ ] (27/11, D-312) `tarefas-fechamento-alfa` de MT repete o texto de LP (escolha do usuário: fica assim até a Pedagógica dizer qual é) — depende de: Pedagógica
@@ -3295,3 +3304,7 @@ Ver `kanban.md` (skill `kanban`; S01–S18 e fases do F2 migrados para cards em 
 - K-057: conversor de MT, seed `mt-alfa.json`, `fechamento-alfa`/`-outras` (migração 0034); carga na 8002 (MT Alfa 1261 preenchidos; LP recebeu 236 flags junta_* do seed da D-303 que faltavam no banco); conferido no navegador.
 - Suíte: 1ª rodada 25 falhas e 2 erros (textos F2 de exemplo dos testes com `## fechamento`); corrigidos, 1126 OK. Merge `feat/f2-mt-alfa` → `integ/f2-fechamento` → `main` com o ok do usuário, sem E2E.
 - Dev (8000): migrações 0031 a 0034 e carga do seed (MT Alfa 1276 preenchidos). E2E inteiro na stack isolada `e2e-fech` sobre o código da `main`: 178 passaram, 0 pulados; stack derrubada.
+
+### 2026-11-30 10:00
+- K-060: card do referencial no F2 (D-315). Medidas extraídas do PDF editorado; template, `f2.py` e `test_f2.py` alterados; gabaritos regerados; suíte 1127 OK; conferido no navegador. Branch `feat/f2-cartao-referencial` na worktree `../revista-express-cartao` (porta 8003), porque a `../revista-express-trabalho` estava com a sessão da fórmula.
+- "ok" do usuário no card: `trail check` (11 avisos de coincidência de palavras), commit `5fb3495` (código, gabaritos e learning) e merge na `integ/f2-cartao-referencial`. E2E e `main` pendentes.

@@ -32,7 +32,7 @@ def contexto_cheio():
                    for i, (etapa, marca) in enumerate(zip(ETAPAS, MARCAS))],
         "itens": [{"posicao": i, "descritor": "D05", "rotulo": "2º ano do Ensino Fundamental"}
                   for i in range(1, 5)],
-        "fim_tabela": 427.6, "legenda_y": 450.6, "altura_svg": 793.7,
+        "fim_tabela": 427.6, "legenda_y": 450.6, "cartao_y": 491.9, "altura_svg": 841.7,
     }
 
 
@@ -114,6 +114,18 @@ class GerarTest(SimpleTestCase):
         self.assertIn('id="f2-progressao" transform="translate(661,69)"', r["svg"])
         self.assertIn('points="640.6 74.5 550.6 74.5 550.6 250.8 405.7 250.8"', r["svg"])
 
+    def test_cartao_do_referencial_em_lp_e_mt_so_com_habilidades(self):  # D-315
+        mt = infografico() | {"por_nivel": True}
+        for i in mt["itens"]:
+            i["habilidade"] = "Habilidade."
+        for r in (gerar(), gerar(mt)):
+            raiz = ET.fromstring(r["svg"])
+            bloco = next(g for g in raiz.iter("{http://www.w3.org/2000/svg}g") if g.get("id") == "f2-habilidades")
+            textos = ["".join(t.itertext()) for t in bloco.iter("{http://www.w3.org/2000/svg}text")]
+            self.assertIn("Consulte também o Referencial", textos)
+            self.assertIn("Curricular da Rede.", textos)
+        self.assertNotIn("Consulte também", gerar(infografico(passos=("descritor", "progressao", "tarefas")))["svg"])
+
     def test_todos_desligados_so_descritor(self):
         r = gerar(infografico(passos=("descritor",)))
         self.assertLessEqual({"f2-cabecalho", "f2-descritor"}, ids(r["svg"]))
@@ -186,11 +198,11 @@ class GerarTest(SimpleTestCase):
         altura = float(celula.get("height"))
         self.assertGreaterEqual(altura, 4 * 12)  # 4 linhas de texto cabem
         cresceu = round(altura - f2.ALTURAS_LINHAS[0], 1)
-        self.assertIn(f'id="f2-progressao" transform="translate(661,{round(589 + cresceu, 1):g})"', r["svg"])
+        self.assertIn(f'id="f2-progressao" transform="translate(661,{round(637 + cresceu, 1):g})"', r["svg"])
         self.assertIn(f'y1="{round(427.6 + cresceu, 1):g}"', r["svg"])  # fio final da tabela
         altura_svg = float(raiz.get("viewBox").split()[3])
-        self.assertAlmostEqual(altura_svg, 793.7 + cresceu, places=1)
-        self.assertIn('viewBox="0 0 1190.6 793.7"', curto["svg"])  # texto curto: desenho sem mudança
+        self.assertAlmostEqual(altura_svg, 841.7 + cresceu, places=1)
+        self.assertIn('viewBox="0 0 1190.6 841.7"', curto["svg"])  # texto curto: desenho sem mudança
 
     def test_mt_por_nivel_troca_descritor_e_etapa_por_barras_e_habilidade(self):  # D-305
         info = infografico() | {"por_nivel": True}
@@ -209,7 +221,7 @@ class GerarTest(SimpleTestCase):
         titulos = {m["id"]: str(m["titulo"]) for m in r["modais"]}
         self.assertEqual(titulos["dlg-tarefa-1"], "Nível 1")
         self.assertEqual(titulos["dlg-tarefa-4"], "Nível 4")
-        self.assertIn('viewBox="0 0 1190.6 793.7"', r["svg"])  # texto curto: altura do desenho
+        self.assertIn('viewBox="0 0 1190.6 841.7"', r["svg"])  # texto curto: altura do desenho
         self.assertEqual(ids(r["svg"]), ids(lp["svg"]))  # o tour acha os mesmos alvos
 
     def test_mt_texto_longo_cresce_a_linha(self):
