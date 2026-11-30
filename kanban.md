@@ -9,7 +9,7 @@
 
 ## Review
 ## Done
-- **K-061** F2: respiro de 24 (era 12) entre a legenda e o card do referencial (`feat/f2-cartao-respiro`, worktree `../revista-express-ajuste`) · D-316 · commit `5b2c2af`; testes de F2, zip e páginas OK (69); conferido no navegador; na `main` (sem push) · 2026-11-30
+- **K-061** F2: respiro de 24 (era 12) entre a legenda e o card do referencial (`feat/f2-cartao-respiro`, worktree `../revista-express-ajuste`) · D-316 · commit `5b2c2af`; testes de F2, zip e páginas OK (69); conferido no navegador; na `main` com push · 2026-11-30
 - **K-060** F2 de LP e MT: card decorativo "Consulte também o Referencial Curricular da Rede." abaixo da legenda da tabela de habilidades (`feat/f2-cartao-referencial`, worktree `../revista-express-cartao`) · D-315 · suíte 1127 OK; gabaritos regerados; commit `5fb3495`; E2E dispensado pelo usuário; na `main` (com push) · 2026-11-30
 - **K-059** Fórmula LaTeX `$...$` no texto (clique do F2 de MT) vira MathML nativo (`feat/formula-mt`); `\dfrac` dá a fração em tamanho cheio · suíte 1133 OK; conferido no modal de MT Alfa; na `main` com push (`d2973e8`); imagem do dev reconstruída · D-314 · 2026-11-30
 - **K-058** Refazer a extração do design system do Figma sobre a biblioteca nova (`feat/design-system-v2`, worktree `../revista-express-ds`): tokens renomeados, Montserrat, node-ids novos, propostas da "Revisão da biblioteca" · conferido contra o Figma e no navegador; na `main` com push (`b3beefb`); worktree extra apagada · insumo da K-048 · 2026-11-27 · D-313
