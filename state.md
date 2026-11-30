@@ -2,14 +2,16 @@
 
 ## Estado atual
 <!-- sobrescrever a cada atualização -->
-K-059 na `main` (`d2973e8`, sem push), via `feat/formula-mt` → `integ/formula-mt` na worktree `../revista-express-trabalho`): fórmula LaTeX `$...$` no texto vira MathML (D-314); suíte Django 1133 OK (9 pulados). Outra sessão em paralelo faz o card do referencial na `../revista-express-cartao` (`feat/f2-cartao-referencial`, usa D-315/K-060 em diante).
-Funcionando: `renderizar("$\frac{6}{180} = \frac{15}{x}$")` sai MathML com `alttext`; impresso recebe o LaTeX; "R$ 5", "R$5,00" e "$5 a $10" não viram fórmula; `\href`/`\style` sem atributo; ajuda do editor de templates cita a sintaxe.
+K-060 (D-315) na `main` (sem push), via `feat/f2-cartao-referencial` → `integ/f2-cartao-referencial` na worktree `../revista-express-cartao` (commit `5fb3495`): card decorativo "Consulte também o Referencial Curricular da Rede." no F2 de LP e MT, abaixo da legenda da tabela de habilidades. Suíte Django 1127 OK (9 pulados); gabaritos do zip e das páginas regerados; conferido no navegador (LP Alfa).
+Antes, K-059 na `main` (`d2973e8`, sem push), via `feat/formula-mt` → `integ/formula-mt` na worktree `../revista-express-trabalho`): fórmula LaTeX `$...$` no texto vira MathML (D-314); suíte Django 1133 OK (9 pulados). Outra sessão em paralelo faz o card do referencial na `../revista-express-cartao` (`feat/f2-cartao-referencial`, usa D-315/K-060 em diante).
+Funcionando (K-060): o SVG do F2 traz o card (cinza `#f2f2f2`, círculo amarelo com lâmpada, 2 linhas de 9 px) logo abaixo da legenda; a Progressão e o viewBox descem 48 px (841,7). Sem clique nem modal.
+Funcionando (K-059): `renderizar("$\frac{6}{180} = \frac{15}{x}$")` sai MathML com `alttext`; impresso recebe o LaTeX; "R$ 5", "R$5,00" e "$5 a $10" não viram fórmula; `\href`/`\style` sem atributo; ajuda do editor de templates cita a sintaxe.
 Conferido no navegador: modal ❶ de MT Alfa com `\frac` (pequena) e `\dfrac` (tamanho cheio), sem gravar no banco (rollback).
-Quebrado/pendente: push da `main`; imagem do dev (8000) já reconstruída com o `latex2mathml`; antes: URL do template do infográfico (`#pendente`); Word de MT Outras; `tarefas-fechamento-alfa` de MT.
+Quebrado/pendente: push da `main`; imagem do dev (8000) já reconstruída com o `latex2mathml`; antes: URL do template do infográfico (`#pendente`); Word de MT Outras; `tarefas-fechamento-alfa` de MT. Sem E2E do card (dispensado pelo usuário); sem push da `main` (K-059 e K-060).
 
 ## Próxima ação
 <!-- sobrescrever: UMA ação concreta -->
-Usuário: decidir se faz o push da `main` (K-059).
+Usuário: decidir se faz o push da `main` (K-059 e K-060).
 
 ## Plano
 <!-- plano completo: plans/revista-express-django.md -->
@@ -2557,6 +2559,14 @@ Ver `kanban.md` (skill `kanban`; S01–S18 e fases do F2 migrados para cards em 
 - **Motivo:** MathML é desenhado pelo navegador (Chrome 109+, Firefox, Safari), sem JS nem fonte, e funciona no zip offline; o LaTeX é o que a Pedagógica e o InDesign conhecem.
 - **Descartadas:** KaTeX/MathJax no cliente — JS e fontes copiados em cada zip; imagem da fórmula — não edita, não escala e o impresso não lê; `\(...\)` como delimitador — mais difícil de digitar que `$`.
 - **Arquivos afetados:** `app/nucleo/texto.py`, `app/nucleo/tests/test_texto.py`, `app/requirements.txt`, `app/nucleo/templates/ui/templates/editar.html`
+
+### D-315 — Card "Consulte também o Referencial Curricular da Rede." no F2 (2026-11-30 10:30)
+- **Contexto:** a Pedagógica entregou o infográfico editorado (`INFOGRAFICO ATUALIZADO.pdf`) com um card abaixo da tabela "Descrição das habilidades na BNCC"; o usuário pediu o mesmo no SVG, em LP e MT, sem clique nem modal ("só perfumaria").
+- **Decisão:** texto fixo no `f2.svg`, dentro de `f2-habilidades`, logo abaixo da legenda (a legenda fica onde está, por escolha do usuário): caixa `#f2f2f2` 150,6 × 35,5 alinhada ao fim do fio da tabela, círculo `#ffed00` na borda esquerda com a lâmpada do PDF (glifo FontAwesome), duas linhas a 9 px. Medidas tiradas do PDF (escala 0,666751). `CAIXA["habilidades"]` 480 → 528 (inteiro, por causa do "589.0" da D-300): a Progressão e o viewBox descem 48 px (793,7 → 841,7 com Progressão ligada). `cartao_y = LEGENDA_Y + CARTAO_DESCE + cresceu`, então o card acompanha a tabela quando ela cresce.
+- **Motivo:** LP e MT usam o mesmo `f2.svg`; texto fixo não entra no resolvido nem no hash do "Validado". Sem recurso editável, não há operação inversa (exceção explícita do usuário).
+- **Descartadas:** trocar a legenda pelo card (como no PDF) — o usuário quis manter a legenda; campo editável por revista — é perfumaria, texto único; `<foreignObject>` — duas linhas fixas cabem em `<text>`.
+- **Arquivos afetados:** `app/nucleo/templates/revista/f2.svg`, `app/nucleo/servicos/f2.py`, `app/nucleo/tests/test_f2.py`, `app/e2e/fixtures/pagina/f2-*.html`, `app/e2e/fixtures/revista.zip`
+- **Nota:** numerada D-315 e K-060 por combinação com a sessão da fórmula no clique do F2, que usa D-314 e K-059.
 - **Status:** ativa
 
 ## Perguntas em aberto
@@ -3309,3 +3319,8 @@ Ver `kanban.md` (skill `kanban`; S01–S18 e fases do F2 migrados para cards em 
 - Duas sessões trocaram de branch na mesma worktree `trabalho`; separadas: a do card do referencial foi para `../revista-express-cartao`.
 - Suíte 1133 OK; commit `ed0fcc7` (código + learning l-e5bccccf) e merge na `integ/formula-mt` (`acad1f7`); K-059 em Review.
 - K-059 na `main` (`d2973e8`, ok do usuário); imagem do dev reconstruída (app 8000 responde); K-059 em Done.
+
+### 2026-11-30 10:00
+- K-060: card do referencial no F2 (D-315). Medidas extraídas do PDF editorado; template, `f2.py` e `test_f2.py` alterados; gabaritos regerados; suíte 1127 OK; conferido no navegador. Branch `feat/f2-cartao-referencial` na worktree `../revista-express-cartao` (porta 8003), porque a `../revista-express-trabalho` estava com a sessão da fórmula.
+- "ok" do usuário no card: `trail check` (11 avisos de coincidência de palavras), commit `5fb3495` (código, gabaritos e learning) e merge na `integ/f2-cartao-referencial`. E2E e `main` pendentes.
+- O usuário mandou não rodar o E2E do card (30/11). Um script de E2E chegou a ser disparado e falhou com 127 antes de criar stack, volume ou `node_modules`. Aguarda o "ok" para a `main`.

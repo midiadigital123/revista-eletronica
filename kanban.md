@@ -8,6 +8,7 @@
 ## Doing
 
 ## Review
+- **K-060** F2 de LP e MT: card decorativo "Consulte também o Referencial Curricular da Rede." abaixo da legenda da tabela de habilidades (`feat/f2-cartao-referencial`, worktree `../revista-express-cartao`) · D-315 · suíte 1127 OK; gabaritos regerados; commit `5fb3495`, na `integ/f2-cartao-referencial`; E2E dispensado pelo usuário; falta o ok para a `main` · 2026-11-30
 ## Done
 - **K-059** Fórmula LaTeX `$...$` no texto (clique do F2 de MT) vira MathML nativo (`feat/formula-mt`); `\dfrac` dá a fração em tamanho cheio · suíte 1133 OK; conferido no modal de MT Alfa; na `main` (`d2973e8`, sem push); imagem do dev reconstruída · D-314 · 2026-11-30
 - **K-058** Refazer a extração do design system do Figma sobre a biblioteca nova (`feat/design-system-v2`, worktree `../revista-express-ds`): tokens renomeados, Montserrat, node-ids novos, propostas da "Revisão da biblioteca" · conferido contra o Figma e no navegador; na `main` com push (`b3beefb`); worktree extra apagada · insumo da K-048 · 2026-11-27 · D-313
