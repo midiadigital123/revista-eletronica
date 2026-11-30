@@ -66,14 +66,24 @@ class CarregarInfograficosTest(MediaTemporaria, TestCase):
         caminhos = list(RevistaInfograficoItem.objects.values_list("imagem", flat=True))
         self.assertEqual(len(caminhos), len(set(caminhos)))
 
-    def test_nao_toca_mt_nem_arquivados(self):
+    def test_nao_toca_arquivados(self):
         Revista.objects.filter(pk=self.lp_pe.pk).update(arquivada_em=timezone.now())
         self.carregar()
-        self.assertEqual(self.inf(self.mt_go, "outras").habilidade, "")
         self.assertEqual(self.inf(self.lp_pe, "outras").habilidade, "")  # revista arquivada
         self.alfa_pe_arquivado.refresh_from_db()
         self.assertEqual(self.alfa_pe_arquivado.habilidade, "")
-        self.assertFalse(RevistaInfograficoItem.objects.filter(infografico__revista__componente=self.mt).exists())
+
+    def test_preenche_mt_outras_com_o_seed(self):
+        """D-317: MT Outras também nasce do seed; os itens por nível levam a habilidade, sem etapa nem descritor."""
+        self.carregar()
+        seed, inf = SEED["MT", "outras"], self.inf(self.mt_go, "outras")
+        self.assertEqual([getattr(inf, c) for c in seed_infografico.CAMPOS_INF],
+                         [seed[c] for c in seed_infografico.CAMPOS_INF])  # fmt: skip
+        etapas = {e.etapa: e.marca for e in RevistaInfograficoEtapa.objects.filter(infografico=inf)}
+        self.assertEqual([etapas[e] for e in ("1EF", "3EF", "4EF", "9EF", "3EM")], ["", "", "I", "C", "R"])
+        itens = RevistaInfograficoItem.objects.filter(infografico=inf).order_by("posicao")
+        self.assertEqual([i.habilidade for i in itens], [i["habilidade"] for i in seed["itens"]])
+        self.assertTrue(all(i.imagem and default_storage.exists(i.imagem) for i in itens))
 
     def test_mantem_o_que_ja_tem_valor(self):
         inf = self.inf(self.lp_go, "outras")
