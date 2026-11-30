@@ -299,6 +299,66 @@ class Migracao0031Test(TestCase):
         )
 
 
+class Migracao0037Test(TestCase):
+    """D-319: a URL do template do infográfico de MT troca o `#pendente` só em MT. Importa a migração."""
+
+    def setUp(self):
+        self.mod = importlib.import_module("nucleo.migrations.0037_url_template_mt")
+        Mundo.montar(self)
+        self.antes = (
+            "## abertura\nA\n\nOlá.\n\n"
+            "## fechamento-alfa\nAgora é com você\n\n[**Acesse aqui** o template.](#pendente)\n\n"
+            "## fechamento-outras\nAgora é com você\n\n[**Acesse aqui** o template.](#pendente) Fim.\n"
+        )
+        for cc in ("LP", "MT"):
+            TemplateVersao.objects.create(template=self.templates[cc, "F2"], numero=2, texto=self.antes)
+
+    def migrar(self):
+        self.mod.frente(apps, None)
+
+    def test_mt_troca_os_dois_links_e_e_idempotente(self):
+        self.migrar()
+        self.migrar()
+        v = versao_atual(self.templates["MT", "F2"].pk)
+        self.assertEqual(v.numero, 3)
+        self.assertEqual(v.texto.count(self.mod.URL), 2)
+        self.assertNotIn("#pendente", v.texto)
+        for _, corpo in texto.secoes(v.texto).values():
+            texto.validar_corpo(corpo)
+
+    def test_lp_nao_muda(self):
+        self.migrar()
+        self.assertEqual(versao_atual(self.templates["LP", "F2"].pk).numero, 2)
+
+    def test_template_sem_pendente_fica(self):
+        TemplateVersao.objects.create(template=self.templates["MT", "F2"], numero=3, texto="## abertura\nA\n\nEditada.\n")
+        self.migrar()
+        self.assertEqual(versao_atual(self.templates["MT", "F2"].pk).numero, 3)
+
+    def test_copias_da_revista(self):
+        rf = RevistaFasciculo.objects.get(revista=self.go["MT"], fasciculo="F2")
+        tpl, v = self.templates["MT", "F2"], versao_atual(self.templates["MT", "F2"].pk)
+
+        def copia(secao, corpo):
+            return RevistaSecao.objects.create(revista_fasciculo=rf, template=tpl, secao=secao, texto=corpo, template_versao=v)
+
+        pendente, editada = copia("fechamento-alfa", "[Acesse](#pendente)"), copia("fechamento-outras", "Meu.")
+        self.migrar()
+        pendente.refresh_from_db()
+        editada.refresh_from_db()
+        self.assertEqual(pendente.texto, f"[Acesse]({self.mod.URL})")
+        self.assertEqual(editada.texto, "Meu.")
+
+    def test_seeds(self):
+        lp = AVISO.sub("", (SEED / "f2-lp.hbs").read_text(encoding="utf-8-sig"))
+        mt = AVISO.sub("", (SEED / "f2-mt.hbs").read_text(encoding="utf-8-sig"))
+        self.assertEqual(mt.count(self.mod.URL), 2)
+        self.assertNotIn("#pendente", mt)
+        self.assertNotIn("Template_MT.pdf", lp)  # cada componente com o seu PDF
+        self.assertNotIn("#pendente", lp)
+        texto.validar(mt, "F2")
+
+
 class Migracao0036Test(TestCase):
     """D-318: a URL do template do infográfico de LP troca o `#pendente` só em LP. Importa a migração."""
 
@@ -354,7 +414,7 @@ class Migracao0036Test(TestCase):
         mt = AVISO.sub("", (SEED / "f2-mt.hbs").read_text(encoding="utf-8-sig"))
         self.assertEqual(lp.count(self.mod.URL), 2)
         self.assertNotIn("#pendente", lp)
-        self.assertEqual(mt.count("#pendente"), 2)  # a URL de MT ainda não chegou
+        self.assertNotIn("#pendente", mt)  # a URL de MT chegou depois, na 0037 (D-319)
         texto.validar(lp, "F2")
 
 
@@ -430,7 +490,8 @@ class Migracao0035Test(TestCase):
     def test_seed_e_a_regra_de_secao_opcional(self):
         seed = AVISO.sub("", (SEED / "f2-mt.hbs").read_text(encoding="utf-8-sig"))
         s = texto.secoes(seed)
-        self.assertEqual(s["fechamento-outras"][1], self.mod.FECHAMENTO_NOVO)
+        m37 = importlib.import_module("nucleo.migrations.0037_url_template_mt")  # a 0037 pôs a URL de MT no link
+        self.assertEqual(s["fechamento-outras"][1], self.mod.FECHAMENTO_NOVO.replace(m37.ANTIGO, m37.NOVO))
         self.assertEqual(s["tarefas-fechamento-alfa"], ("Fechamento das tarefas", ""))
         self.assertEqual(s["tarefas-fechamento-outras"], ("Fechamento das tarefas", ""))
         texto.validar(seed, "F2")  # D-317: as duas seções opcionais passam vazias
@@ -483,7 +544,9 @@ class Migracao0034Test(TestCase):
             texto.validar(seed, "F2")
             self.assertNotIn("## fechamento\n", seed)
         mt = texto.secoes(AVISO.sub("", (SEED / "f2-mt.hbs").read_text(encoding="utf-8-sig")))
-        self.assertEqual(mt["fechamento-alfa"][1], self.mod.FECHAMENTO_MT_ALFA.partition("\n\n")[2].strip())
+        m37 = importlib.import_module("nucleo.migrations.0037_url_template_mt")  # a 0037 pôs a URL de MT no link
+        frio = self.mod.FECHAMENTO_MT_ALFA.partition("\n\n")[2].strip()
+        self.assertEqual(mt["fechamento-alfa"][1], frio.replace(m37.ANTIGO, m37.NOVO))
 
     def test_copia_do_f2_vira_as_duas_e_a_do_f1_fica(self):
         rf2 = RevistaFasciculo.objects.get(revista=self.go["LP"], fasciculo="F2")
