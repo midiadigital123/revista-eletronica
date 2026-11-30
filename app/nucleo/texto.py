@@ -1,6 +1,6 @@
 """Templates de texto: seções, validação e renderização (D-105, D-114, D-123, D-125).
 
-Formato: Markdown restrito (negrito, itálico, parágrafos, listas e link https, D-307) com
+Formato: Markdown restrito (negrito, itálico, parágrafos, listas, link https (D-307) e fórmula `$LaTeX$` (D-314)) com
 `{{variavel}}` da lista fixa `VARIAVEIS`. Não há motor Handlebars: a variável
 é só um marcador trocado pelo valor escapado.
 
@@ -16,6 +16,7 @@ from html import escape, unescape
 
 from django.core.exceptions import ValidationError
 from django.utils.html import strip_tags
+from latex2mathml.converter import convert as latex_para_mathml
 from markdown_it import MarkdownIt
 
 from nucleo.variaveis import VARIAVEIS
@@ -71,10 +72,38 @@ def _links(state):
                 t.tag, aberto = aberto.tag, None
 
 
+# Fórmula (D-314): `$\frac{6}{180} = \frac{15}{x}$` vira MathML, que o navegador desenha sem JS nem fonte.
+# Regra do Pandoc contra dinheiro: o `$` de abertura não vem colado a letra ou dígito ("R$5") e tem não-espaço
+# depois; o de fechamento tem não-espaço antes e não é seguido de dígito ("$5 a $10").
+FORMULA = re.compile(r"(?<![\w$\\])\$(?=[^\s$])([^$\n]*?[^\s$\\])\$(?!\d)")
+# \href e \style do LaTeX viram atributos no MathML: link javascript: e CSS não entram na revista.
+ATRIBUTO_PROIBIDO = re.compile(r'\s(?:href|style|class|id)="[^"]*"')
+
+
+def _formula(state, silent):
+    m = FORMULA.match(state.src, state.pos)
+    if not m:
+        return False
+    if not silent:
+        state.push("formula", "math", 0).content = m[1]
+    state.pos = m.end()
+    return True
+
+
+def _mathml(latex):
+    try:
+        mathml = ATRIBUTO_PROIBIDO.sub("", latex_para_mathml(latex))
+    except Exception:  # LaTeX que o conversor não entende: sai o texto, a página não quebra
+        return escape(f"${latex}$")
+    return mathml.replace("<math ", f'<math alttext="{escape(latex)}" ', 1)
+
+
 # Renderização: só as regras do formato; o resto (imagem, título, HTML, código) sai como texto literal,
 # mesmo que tenha escapado da validação.
 _md = MarkdownIt("zero", {"html": False}).enable(["emphasis", "list", "newline", "escape", "entity", "link"])
 _md.core.ruler.push("links_revista", _links)
+_md.inline.ruler.before("escape", "formula", _formula)  # antes do escape e da ênfase: x_1 e \{ ficam no LaTeX
+_md.add_render_rule("formula", lambda self, tokens, idx, options, env: _mathml(tokens[idx].content))
 
 # Validação: CommonMark completo com HTML ligado, para enxergar o que é recusado.
 _md_validacao = MarkdownIt("commonmark")
@@ -119,7 +148,7 @@ def variaveis_usadas(texto):
 def _proibidos(markdown, permitidos):
     """Nomes dos recursos fora de `permitidos` encontrados no Markdown."""
     achados = []
-    for tok in _md_validacao.parse(markdown):
+    for tok in _md_validacao.parse(FORMULA.sub("x", markdown)):
         for t in [tok, *(tok.children or [])]:
             if t.type not in permitidos | {"inline"}:
                 nome = NOMES_TOKEN.get(t.type, t.type.removesuffix("_open"))
@@ -185,7 +214,7 @@ def _erros_links(corpo, prefixo):
 
 
 def _erros_variaveis(texto):
-    sobras = CHAVES.findall(VAR.sub(lambda m: "" if m[1] in NOMES else m[0], texto))
+    sobras = CHAVES.findall(VAR.sub(lambda m: "" if m[1] in NOMES else m[0], FORMULA.sub("", texto)))
     if sobras:
         return [f"Variáveis fora da lista ou chaves soltas: {', '.join(dict.fromkeys(sobras))}."]
     return []
@@ -237,9 +266,10 @@ def _lista(m):
 
 def html_para_texto(html):
     """HTML renderizado -> texto para o impresso (S13): volta a marcação do Markdown restrito
-    (**negrito**, *itálico*, "1." e "-" nas listas, [link](https://…)), para que mudar só a formatação ou o
+    (**negrito**, *itálico*, "1." e "-" nas listas, [link](https://…), $fórmula$), para que mudar só a formatação ou o
     endereço apareça no diff e o texto copiado a mantenha; fim de parágrafo e <br> viram quebra."""
-    html = re.sub(r"<strong>(.*?)</strong>", r"**\1**", html or "", flags=re.S)
+    html = re.sub(r'<math alttext="([^"]*)".*?</math>', r"$\1$", html or "", flags=re.S)  # fórmula: o LaTeX
+    html = re.sub(r"<strong>(.*?)</strong>", r"**\1**", html, flags=re.S)
     html = re.sub(r"<em>(.*?)</em>", r"*\1*", html, flags=re.S)
     html = re.sub(r'<a href="([^"]*)"[^>]*>(.*?)</a>', r"[\2](\1)", html, flags=re.S)
     html = re.sub(r"<(ol|ul)[^>]*>(.*?)</\1>", _lista, html, flags=re.S)
