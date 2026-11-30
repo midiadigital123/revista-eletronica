@@ -113,10 +113,12 @@ class Migracao0023Test(TestCase):
         m25 = importlib.import_module("nucleo.migrations.0025_tarefas_fechamento_sem_lp")
         m31 = importlib.import_module("nucleo.migrations.0031_tarefas_fechamento_por_tipo")
         m34 = importlib.import_module("nucleo.migrations.0034_fechamento_por_tipo")
+        m36 = importlib.import_module("nucleo.migrations.0036_url_template_lp")
+        frio = m34.por_tipo(m31.por_tipo(self.mod.TEXTO_F2.replace(m25.RETIRAR, ""), lp=True), mt=False)
         self.assertEqual(
             # a 0025 tirou um parágrafo do seed; a 0031 dividiu o tarefas-fechamento e trouxe os textos de 27/11;
-            # a 0034 dividiu o fechamento (no LP, as duas iguais)
-            m34.por_tipo(m31.por_tipo(self.mod.TEXTO_F2.replace(m25.RETIRAR, ""), lp=True), mt=False), seed,
+            # a 0034 dividiu o fechamento (no LP, as duas iguais); a 0036 pôs a URL do template no lugar do #pendente
+            frio.replace(m36.ANTIGO, m36.NOVO), seed,
             "A migração 0023 é histórica: não a altere. Se o seed do F2 mudou de propósito, ajuste este teste.",
         )
 
@@ -295,6 +297,65 @@ class Migracao0031Test(TestCase):
             sorted(RevistaSecao.objects.filter(revista_fasciculo=rf).values_list("secao", "texto")),
             [("tarefas-fechamento-alfa", "Meu."), ("tarefas-fechamento-outras", "Meu.")],
         )
+
+
+class Migracao0036Test(TestCase):
+    """D-318: a URL do template do infográfico de LP troca o `#pendente` só em LP. Importa a migração."""
+
+    def setUp(self):
+        self.mod = importlib.import_module("nucleo.migrations.0036_url_template_lp")
+        Mundo.montar(self)
+        self.antes = (
+            "## abertura\nA\n\nOlá.\n\n"
+            "## fechamento-alfa\nAgora é com você\n\n[**Acesse aqui** o template.](#pendente)\n\n"
+            "## fechamento-outras\nAgora é com você\n\n[**Acesse aqui** o template.](#pendente) Fim.\n"
+        )
+        for cc in ("LP", "MT"):
+            TemplateVersao.objects.create(template=self.templates[cc, "F2"], numero=2, texto=self.antes)
+
+    def migrar(self):
+        self.mod.frente(apps, None)
+
+    def test_lp_troca_os_dois_links_e_e_idempotente(self):
+        self.migrar()
+        self.migrar()
+        v = versao_atual(self.templates["LP", "F2"].pk)
+        self.assertEqual(v.numero, 3)
+        self.assertEqual(v.texto.count(self.mod.URL), 2)
+        self.assertNotIn("#pendente", v.texto)
+        for _, corpo in texto.secoes(v.texto).values():
+            texto.validar_corpo(corpo)
+
+    def test_mt_continua_pendente(self):
+        self.migrar()
+        self.assertEqual(versao_atual(self.templates["MT", "F2"].pk).numero, 2)
+
+    def test_template_sem_pendente_fica(self):
+        TemplateVersao.objects.create(template=self.templates["LP", "F2"], numero=3, texto="## abertura\nA\n\nEditada.\n")
+        self.migrar()
+        self.assertEqual(versao_atual(self.templates["LP", "F2"].pk).numero, 3)
+
+    def test_copias_da_revista(self):
+        rf = RevistaFasciculo.objects.get(revista=self.go["LP"], fasciculo="F2")
+        tpl, v = self.templates["LP", "F2"], versao_atual(self.templates["LP", "F2"].pk)
+
+        def copia(secao, corpo):
+            return RevistaSecao.objects.create(revista_fasciculo=rf, template=tpl, secao=secao, texto=corpo, template_versao=v)
+
+        pendente, editada = copia("fechamento-alfa", "[Acesse](#pendente)"), copia("fechamento-outras", "Meu.")
+        self.migrar()
+        pendente.refresh_from_db()
+        editada.refresh_from_db()
+        self.assertEqual(pendente.texto, f"[Acesse]({self.mod.URL})")
+        self.assertEqual(editada.texto, "Meu.")
+
+    def test_seeds(self):
+        lp = AVISO.sub("", (SEED / "f2-lp.hbs").read_text(encoding="utf-8-sig"))
+        mt = AVISO.sub("", (SEED / "f2-mt.hbs").read_text(encoding="utf-8-sig"))
+        self.assertEqual(lp.count(self.mod.URL), 2)
+        self.assertNotIn("#pendente", lp)
+        self.assertEqual(mt.count("#pendente"), 2)  # a URL de MT ainda não chegou
+        texto.validar(lp, "F2")
 
 
 class Migracao0035Test(TestCase):
