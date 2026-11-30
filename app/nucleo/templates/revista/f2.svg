@@ -19,6 +19,7 @@ os floats de posição chegam arredondados a 1 casa):
               cobrir várias linhas da tabela (rowspan); "clamp" = linhas de texto que cabem (proteção:
               a altura já vem estimada para o texto inteiro).
   fim_tabela, legenda_y  y do fio final da tabela e da legenda (descem quando a tabela cresce).
+  cartao_y    y do card "Consulte também o Referencial Curricular da Rede." (abaixo da legenda; desce junto).
   altura_svg  altura do viewBox (793.7 no desenho; cresce quando a progressão desce).
   pontos      [{"etapa", "marca", "cor", "x"}]: uma coluna da progressão por etapa.
               "cor" (em tabela e pontos) é obrigatória: f2.CORES_MARCA[marca], ou f2.COR_SEM_MARCA
@@ -68,6 +69,7 @@ CSS dentro do <svg> (é o que chega ao minimapa): sem seletor pela classe da rai
 .f2-tx-legtx{font-size:8px}
 .f2-tx-cod{font-size:14px;font-weight:700}
 .f2-tx-ano{font-size:12px}
+.f2-tx-card{font-size:9px}
 .f2-tx-num{font-size:11px;font-weight:700}
 .f2-hab{font:600 11.2px/14.4px "Proxima Nova",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#000;text-align:center;user-select:text;height:72px;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
 .f2-cel{font:300 7.6px/12px "Proxima Nova",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#000;user-select:text;display:flex;align-items:center}
@@ -147,6 +149,13 @@ CSS dentro do <svg> (é o que chega ao minimapa): sem seletor pela classe da rai
 <line class="f2-st0" x1="376.7" y1="23.5" x2="388.1" y2="23.5"/>
 <text class="f2-tx f2-tx-leg" y="26.2" text-anchor="middle"><tspan x="39.7">I</tspan><tspan x="148.2">A</tspan><tspan x="260.9">C</tspan><tspan x="366.4">R</tspan></text>
 <text class="f2-tx f2-tx-legtx" y="26.3"><tspan x="68.5">Introduzir</tspan><tspan x="176.3">Aprofundar</tspan><tspan x="289.4">Consolidar</tspan><tspan x="394.9">Retomar</tspan></text>
+</g>
+<g transform="translate(0,{{ cartao_y }})">
+<rect fill="#f2f2f2" x="316.8" width="150.6" height="35.5"/>
+<circle class="f2-st46" cx="316.8" cy="17.3" r="9.5"/>
+<path transform="matrix(0 1.49975 -1.49975 0 313.8 20.5)" d="M 0.0742188 -0.996094 C 0.136719 -0.996094 0.199219 -1.007812 0.257812 -1.050781 L 0.519531 -1.226562 C 0.601562 -1.277344 0.675781 -1.402344 0.675781 -1.507812 L 0.675781 -2.140625 C 0.675781 -2.242188 0.601562 -2.367188 0.519531 -2.417969 L 0.257812 -2.597656 C 0.207031 -2.628906 0.125 -2.648438 0.0742188 -2.648438 L -0.332031 -2.648438 L -0.332031 -0.996094 Z M -2.824219 0 C -2.359375 0 -1.941406 -0.167969 -1.621094 -0.445312 C -1.421875 -0.625 -1.007812 -0.882812 -0.664062 -0.988281 C -0.664062 -0.988281 -0.664062 -0.988281 -0.652344 -0.988281 L -0.652344 -2.660156 C -0.664062 -2.660156 -0.664062 -2.660156 -0.664062 -2.660156 C -1.007812 -2.761719 -1.421875 -3.023438 -1.621094 -3.199219 C -1.941406 -3.480469 -2.359375 -3.65625 -2.824219 -3.65625 C -3.832031 -3.65625 -4.652344 -2.824219 -4.652344 -1.816406 C -4.640625 -0.757812 -3.789062 0 -2.824219 0 Z M -3.65625 -1.828125 C -3.65625 -1.359375 -3.28125 -0.996094 -2.824219 -0.996094 C -2.730469 -0.996094 -2.660156 -0.914062 -2.660156 -0.832031 C -2.660156 -0.738281 -2.730469 -0.664062 -2.824219 -0.664062 C -3.457031 -0.664062 -3.988281 -1.183594 -3.988281 -1.828125 C -3.988281 -1.910156 -3.90625 -1.992188 -3.820312 -1.992188 C -3.726562 -1.992188 -3.65625 -1.910156 -3.65625 -1.828125 Z"/>
+<text class="f2-tx f2-tx-card" x="333.9" y="14.8">Consulte também o Referencial</text>
+<text class="f2-tx f2-tx-card" x="333.9" y="26.8">Curricular da Rede.</text>
 </g>
 </g>
 {% endif %}{% if pos.progressao %}<g id="f2-progressao" transform="translate({{ pos.progressao.x }},{{ pos.progressao.y }})">
