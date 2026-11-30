@@ -2,19 +2,19 @@
 
 ## Estado atual
 <!-- sobrescrever a cada atualização -->
-K-063 (D-318) na `main` com push (merge `0543d7d`, via `feat/f2-url-template-lp` → `integ/f2-url-template-lp`, commit `d191f4b`): a URL do template do infográfico de LP (`Avaliacao_e_Curriculo_2026_Template_LP.pdf`, enviada pela Pedagógica em 30/11) substitui o `#pendente` nos 2 links de LP (seed `f2-lp.hbs` e migração 0036, só onde ainda estava pendente). O link de MT segue `#pendente`. Suíte Django 1147 OK (9 pulados). A Pedagógica confirmou em 30/11 que o parágrafo do "3º ano" no fechamento de MT Outras está correto. A stack da 8002 está derrubada (volume preservado; só sobe quando houver mudança nova).
+K-064 (D-319) na `main` com push (merge `6acb3d5`, via `feat/f2-url-template-mt` → `integ/f2-url-template-mt`, commit `902b42b`): a URL do template do infográfico de MT (`Avaliacao_e_Curriculo_2026_Template_MT.pdf`, enviada pela Pedagógica em 30/11) substitui o `#pendente` nos 2 links de MT (seed `f2-mt.hbs` e migração 0037, só onde ainda estava pendente). Nenhum link de template fica `#pendente`. Suíte Django 1152 OK (9 pulados). Banco do 8000: 0036 e 0037 aplicadas e conferidas (LP e MT com 0 `#pendente`, em templates e cópias).
+Antes: K-063 (D-318) na `main` com push (merge `0543d7d`, via `feat/f2-url-template-lp` → `integ/f2-url-template-lp`, commit `d191f4b`): a URL do template do infográfico de LP (`Avaliacao_e_Curriculo_2026_Template_LP.pdf`, enviada pela Pedagógica em 30/11) substitui o `#pendente` nos 2 links de LP (seed `f2-lp.hbs` e migração 0036, só onde ainda estava pendente). O link de MT segue `#pendente`. Suíte Django 1147 OK (9 pulados). A Pedagógica confirmou em 30/11 que o parágrafo do "3º ano" no fechamento de MT Outras está correto. A stack da 8002 está derrubada (volume preservado; só sobe quando houver mudança nova).
 Antes: K-062 (D-317) na `main` com push (merge `2c6205d`, learnings em `cf18818`), via `feat/f2-mt-outras` → `integ/f2-mt-outras` na worktree `../revista-express-trabalho` (commits `360cb13` seed e `529f7f3` fechamento): Word de MT Outras Etapas (30/11) vira seed (`mt-outras.json` + 4 PNG, equações em LaTeX), "Agora é com você" de MT Outras com o texto do Word, e "Fechamento das tarefas" (Alfa e Outras) de MT vazio, por seção opcional. Migração 0035 aplicada no banco da 8002. Suíte Django 1142 OK (9 pulados), `makemigrations --check` limpo.
 Antes: K-061 (D-316), K-060 (D-315) e K-059 (D-314) na `main` com push.
 Funcionando: o seed de MT Outras valida; a cascata cria o infográfico de MT Outras já preenchido; o template de MT salva com as 2 seções de tarefas vazias; a página F2 não mostra o bloco vazio.
 Carga na 8002 (rodada pelo usuário em 30/11): `mt-outras.json` preencheu os 31 infográficos de MT Outras (1271 campos, 0 revistas perderam o Validado); LP e MT Alfa sem mudança. Conferido pelo HTML do preview (revista 2, MT): 12 etapas com marcas `---IAAAACRRR`, 4 itens com imagem, 3 fórmulas em MathML, sem o bloco "Fechamento das tarefas" e com o "Agora é com você" novo.
 Conferido no navegador pelo usuário (8002, `/preview/2/f2/outras/`, 30/11): modal "Nível 4" com a fração `600/x = 2/3 · 4/5` em tamanho cheio, 4 níveis com a habilidade, sem o bloco "Fechamento das tarefas".
 Banco do 8000 (rodado pelo usuário em 30/11): migração 0035 aplicada e `carregar_infograficos` preencheu 31 infográficos de MT Outras (1271 campos, 0 revistas perderam o Validado); LP e MT Alfa sem mudança.
-Banco do 8000: falta aplicar a migração 0036 (`migrate`, sem `carregar_infograficos`).
-Quebrado/pendente: E2E não rodado; URL do template do infográfico de MT (o link de MT sai `#pendente`).
+Quebrado/pendente: E2E não rodado; as stacks 8002 e a worktree `../revista-express-trabalho` (em `integ/f2-url-template-mt`) estão sem uso.
 
 ## Próxima ação
 <!-- sobrescrever: UMA ação concreta -->
-Rodar no banco do 8000: `cd ~/dev/revista-express && docker compose run --rm app python manage.py migrate` (aplica a 0036; a URL de LP entra nos templates e nas cópias que estavam pendentes).
+Nada pendente do K-062 a K-064. Escolher o próximo card (K-048 etapa 11, K-033 E2E da temporada ou K-031 fase 5 do F2) ou rodar o E2E da leva.
 
 ## Plano
 <!-- plano completo: plans/revista-express-django.md -->
@@ -2596,9 +2596,17 @@ Ver `kanban.md` (skill `kanban`; S01–S18 e fases do F2 migrados para cards em 
 - **Arquivos afetados:** `app/nucleo/migrations/0036_url_template_lp.py`, `app/templates_seed/2026/f2-lp.hbs`, `docs/regras-de-negocio.md`, `app/nucleo/tests/test_templates_texto.py` (`Migracao0036Test`; `Migracao0023Test` considera a 0036)
 - **Status:** ativa
 
+### D-319 — URL do template do infográfico de MT no lugar do #pendente (2026-11-30 18:30)
+- **Contexto:** depois da URL de LP (D-318), a Pedagógica mandou a de Matemática: `https://recursos-moodle.caeddigital.net/projetos/revista-digital/2026-1/assets/doc/Avaliacao_e_Curriculo_2026_Template_MT.pdf`. Os 2 links de MT (`fechamento-alfa` e `-outras`) ainda saíam `#pendente`.
+- **Decisão:** o seed `f2-mt.hbs` sai com a URL nos 2 links. Migração 0037, espelho da 0036: cada Template F2 de MT cuja versão atual ainda tem `](#pendente)` ganha versão nova com a URL, e cada cópia `RevistaSecao` de MT com `#pendente` recebe a URL; o que a Pedagógica editou fica. Os testes que comparam o seed com o texto congelado das migrações 0034 e 0035 passam a aplicar a troca da 0037.
+- **Motivo:** mesmo caminho da D-318: a URL mora no texto do template (D-307) e a migração leva a mudança aos bancos existentes.
+- **Descartadas:** reaproveitar a URL de LP em MT — são PDFs diferentes, um por componente.
+- **Arquivos afetados:** `app/nucleo/migrations/0037_url_template_mt.py`, `app/templates_seed/2026/f2-mt.hbs`, `docs/regras-de-negocio.md`, `app/nucleo/tests/test_templates_texto.py` (`Migracao0037Test`; testes 0034, 0035 e 0036 ajustados)
+- **Status:** ativa
+
 ## Perguntas em aberto
 - [x] (respondida em 30/11: o parágrafo do 3º ano está correto) (30/11, D-317) O "Agora é com você" de MT Outras Etapas veio igual ao do Alfa: cita "estudantes do 3º ano" e "Referencial Curricular da Rede" (o texto antigo dizia "referencial curricular do estado"). Confirmar que é isso mesmo — depende de: Pedagógica
-- [ ] (27/11, D-307; a de LP chegou em 30/11, D-318) URL do "template do Infográfico" de MT (o link de MT sai `#pendente` até lá) — depende de: Pedagógica
+- [x] (27/11, D-307; a de LP chegou em 30/11, D-318, e a de MT em 30/11, D-319) URL do "template do Infográfico" — depende de: Pedagógica
 - [x] (27/11, D-312; respondida em 30/11, D-317: MT não tem esse texto; as seções ficam vazias no template) `tarefas-fechamento-alfa` de MT repete o texto de LP — depende de: Pedagógica
 - [x] (27/11, D-306; Alfa em 27/11, D-311; Outras chegou em 30/11, D-317) Word de MT Outras Etapas com os textos novos — depende de: Pedagógica
 - [ ] `spacing/4xl` e `spacing/5xl` valem os dois 32 px no Figma: qual é o certo? — depende de: time de design (antes de adotar a escala na K-048)
@@ -2711,6 +2719,8 @@ Ver `kanban.md` (skill `kanban`; S01–S18 e fases do F2 migrados para cards em 
 - [ ] (18/11, D-273) Unificar os dois jeitos de "voltar" (link simples em 13 telas × trilha em `<nav>` em 2, a mais acessível)? Muda o visual das 13 — depende de: Otavio
 
 ## Sessões
+### 2026-11-30 18:00
+- K-064: a Pedagógica mandou a URL do template de MT (D-319). Branch `feat/f2-url-template-mt` na worktree `../revista-express-trabalho`; suíte 1152 OK; `main` com push; `migrate` rodado no 8000 (0037 OK; 0036 já estava) e conferido por leitura.
 ### 2026-11-30 17:00
 - K-063: a Pedagógica mandou a URL do template do infográfico de LP e confirmou o parágrafo do "3º ano" de MT Outras (D-318). Branch `feat/f2-url-template-lp` na worktree `../revista-express-trabalho`; suíte 1147 OK; `main` com push. Stack da 8002 derrubada a pedido do usuário (volume preservado).
 - Banco do 8000 (usuário): migração 0035 e `carregar_infograficos` rodados antes; a 0036 falta.
