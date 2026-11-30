@@ -8,8 +8,8 @@
 ## Doing
 
 ## Review
-- **K-065** Portar dados entre máquinas: `exportar_banco`, `limpar_banco`, `preencher_banco` (.zip ou `--seeds`), sem tocar nos usuários (`feat/portar-banco`, worktree `../revista-express-trabalho`) · D-320 · suíte 1160 OK; commit `e8b8007`; na `integ/portar-banco` (`20e72ef`); aguarda "ok" para a `main`
 ## Done
+- **K-065** Portar dados entre máquinas: `exportar_banco`, `limpar_banco`, `preencher_banco` (.zip ou `--seeds`), sem tocar nos usuários (`feat/portar-banco` → `integ/portar-banco`, worktree `../revista-express-trabalho`) · D-320 · suíte 1160 OK; commit `e8b8007`; conferido com os dados reais da 8002 (48 tabelas idênticas); mesclada na `main` com o "ok" do usuário, sem push · 2026-11-30
 - **K-064** F2: URL do template do infográfico de MT no lugar do `#pendente` (`feat/f2-url-template-mt`, worktree `../revista-express-trabalho`) · D-319 · migração 0037 e seed de MT; suíte 1152 OK; commit `902b42b`; na `main` com push; 8000 migrado e conferido (0 `#pendente`) · 2026-11-30
 - **K-063** F2: URL do template do infográfico de LP no lugar do `#pendente` (`feat/f2-url-template-lp`, worktree `../revista-express-trabalho`) · D-318 · migração 0036 (só onde ainda pendente) e seed de LP; suíte 1147 OK; commit `d191f4b`; na `main` com push; 8000 migrado (0036); MT passou na K-064 · 2026-11-30
 - **K-062** F2 de MT Outras Etapas pelo Word de 30/11 (`feat/f2-mt-outras` → `integ/f2-mt-outras`, worktree `../revista-express-trabalho`): seed `mt-outras.json` com equações em LaTeX, "Agora é com você" de Outras e "Fechamento das tarefas" de MT vazio (seção opcional), migração 0035 · D-317 · commits `360cb13` e `529f7f3`; suíte 1142 OK; migração e carga na 8002 (31 infográficos, 1271 campos); conferido no navegador (modal Nível 4 com a fração); na `main` com push (merge `2c6205d`); 8000 migrado e carregado em 30/11 (1271 campos); E2E não rodado · 2026-11-30
