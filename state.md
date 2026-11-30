@@ -2,16 +2,16 @@
 
 ## Estado atual
 <!-- sobrescrever a cada atualização -->
-K-060 (D-315) na `main` (sem push), via `feat/f2-cartao-referencial` → `integ/f2-cartao-referencial` na worktree `../revista-express-cartao` (commit `5fb3495`): card decorativo "Consulte também o Referencial Curricular da Rede." no F2 de LP e MT, abaixo da legenda da tabela de habilidades. Suíte Django 1127 OK (9 pulados); gabaritos do zip e das páginas regerados; conferido no navegador (LP Alfa).
-Antes, K-059 na `main` (`d2973e8`, sem push), via `feat/formula-mt` → `integ/formula-mt` na worktree `../revista-express-trabalho`): fórmula LaTeX `$...$` no texto vira MathML (D-314); suíte Django 1133 OK (9 pulados). Outra sessão em paralelo faz o card do referencial na `../revista-express-cartao` (`feat/f2-cartao-referencial`, usa D-315/K-060 em diante).
+K-060 (D-315) na `main` com push (`d4d790d`), via `feat/f2-cartao-referencial` → `integ/f2-cartao-referencial` na worktree `../revista-express-cartao` (commit `5fb3495`): card decorativo "Consulte também o Referencial Curricular da Rede." no F2 de LP e MT, abaixo da legenda da tabela de habilidades. Suíte Django 1127 OK (9 pulados); gabaritos do zip e das páginas regerados; conferido no navegador (LP Alfa).
+Antes, K-059 na `main` com push (`d2973e8`), via `feat/formula-mt` → `integ/formula-mt` na worktree `../revista-express-trabalho`): fórmula LaTeX `$...$` no texto vira MathML (D-314); suíte Django 1133 OK (9 pulados). Outra sessão em paralelo faz o card do referencial na `../revista-express-cartao` (`feat/f2-cartao-referencial`, usa D-315/K-060 em diante).
 Funcionando (K-060): o SVG do F2 traz o card (cinza `#f2f2f2`, círculo amarelo com lâmpada, 2 linhas de 9 px) logo abaixo da legenda; a Progressão e o viewBox descem 48 px (841,7). Sem clique nem modal.
 Funcionando (K-059): `renderizar("$\frac{6}{180} = \frac{15}{x}$")` sai MathML com `alttext`; impresso recebe o LaTeX; "R$ 5", "R$5,00" e "$5 a $10" não viram fórmula; `\href`/`\style` sem atributo; ajuda do editor de templates cita a sintaxe.
 Conferido no navegador: modal ❶ de MT Alfa com `\frac` (pequena) e `\dfrac` (tamanho cheio), sem gravar no banco (rollback).
-Quebrado/pendente: push da `main`; imagem do dev (8000) já reconstruída com o `latex2mathml`; antes: URL do template do infográfico (`#pendente`); Word de MT Outras; `tarefas-fechamento-alfa` de MT. Sem E2E do card (dispensado pelo usuário); sem push da `main` (K-059 e K-060).
+Quebrado/pendente: imagem do dev (8000) já reconstruída com o `latex2mathml`; antes: URL do template do infográfico (`#pendente`); Word de MT Outras; `tarefas-fechamento-alfa` de MT. Sem E2E do card (dispensado pelo usuário); sem push da `main` (K-059 e K-060).
 
 ## Próxima ação
 <!-- sobrescrever: UMA ação concreta -->
-Usuário: decidir se faz o push da `main` (K-059 e K-060).
+Mandar à Pedagógica a sintaxe da fórmula (`$\dfrac{6}{180} = \dfrac{15}{x}$`) e as 3 perguntas em aberto do F2.
 
 ## Plano
 <!-- plano completo: plans/revista-express-django.md -->
@@ -3324,3 +3324,4 @@ Ver `kanban.md` (skill `kanban`; S01–S18 e fases do F2 migrados para cards em 
 - K-060: card do referencial no F2 (D-315). Medidas extraídas do PDF editorado; template, `f2.py` e `test_f2.py` alterados; gabaritos regerados; suíte 1127 OK; conferido no navegador. Branch `feat/f2-cartao-referencial` na worktree `../revista-express-cartao` (porta 8003), porque a `../revista-express-trabalho` estava com a sessão da fórmula.
 - "ok" do usuário no card: `trail check` (11 avisos de coincidência de palavras), commit `5fb3495` (código, gabaritos e learning) e merge na `integ/f2-cartao-referencial`. E2E e `main` pendentes.
 - O usuário mandou não rodar o E2E do card (30/11). Um script de E2E chegou a ser disparado e falhou com 127 antes de criar stack, volume ou `node_modules`. Aguarda o "ok" para a `main`.
+- Push da `main` (`d4d790d`, K-059 e K-060) e das branches `integ/formula-mt` e `feat/formula-mt`, com ok do usuário.
