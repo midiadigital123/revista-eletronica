@@ -8,6 +8,11 @@
 ## Doing
 
 ## Review
+- **K-066** Intervalo mínimo preso em "Salvando…": modal de impacto invisível no popover fechado (`feat/impacto-popover` → `integ/impacto-popover`, worktree `../revista-express-trabalho`) · D-321 · conferido pelo usuário na 8002 (modal aparece ao clicar fora) · commit `41a0406` · aguarda o merge
+  - [x] causa no log e no código
+  - [x] correção em `autosave.js`
+  - [x] E2E com saída por clique fora (falha sem a correção, passa com ela)
+  - [x] suíte Django 1160 OK e `mec.spec.ts` verde
 ## Done
 - **K-065** Portar dados entre máquinas: `exportar_banco`, `limpar_banco`, `preencher_banco` (.zip ou `--seeds`), sem tocar nos usuários (`feat/portar-banco` → `integ/portar-banco`, worktree `../revista-express-trabalho`) · D-320 · suíte 1160 OK; commit `e8b8007`; conferido com os dados reais da 8002 (48 tabelas idênticas); mesclada na `main` com o "ok" do usuário, sem push · 2026-11-30
 - **K-064** F2: URL do template do infográfico de MT no lugar do `#pendente` (`feat/f2-url-template-mt`, worktree `../revista-express-trabalho`) · D-319 · migração 0037 e seed de MT; suíte 1152 OK; commit `902b42b`; na `main` com push; 8000 migrado e conferido (0 `#pendente`) · 2026-11-30
