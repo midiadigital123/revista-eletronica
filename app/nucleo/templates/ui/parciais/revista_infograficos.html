@@ -22,15 +22,6 @@ Sem permissão ou revista arquivada: os mesmos campos, `disabled`.
       </c-botao>
     </header>
 
-    <c-campo rotulo="Habilidade destacada" para="{{ n }}-habilidade">
-      <c-input type="text" id="{{ n }}-habilidade" name="{{ n }}-habilidade" maxlength="500" value="{{ inf.habilidade }}" :editavel="pode_infograficos" />
-    </c-campo>
-    <c-campo rotulo="Texto do clique ❶ (descritor)" para="{{ n }}-texto_descritor">
-      <c-textarea id="{{ n }}-texto_descritor" name="{{ n }}-texto_descritor" rows="4" aria-describedby="{{ n }}-texto_descritor-ajuda" :editavel="pode_infograficos">{{ inf.texto_descritor }}</c-textarea>
-      <p class="ajuda" id="{{ n }}-texto_descritor-ajuda">No modal, este texto entra depois do Diálogo do descritor do template.</p>
-      {% include "ui/parciais/revista_inf_template.html" with secoes=textos_template.descritor %}
-    </c-campo>
-
     <fieldset class="inf-passos">
       <legend class="rotulo">Passos do tour</legend>
       {% for passo, rotulo in passos_infografico %}
@@ -38,13 +29,30 @@ Sem permissão ou revista arquivada: os mesmos campos, `disabled`.
       {% endfor %}
     </fieldset>
 
-    <c-campo rotulo="Texto do clique ❷ (habilidades)" para="{{ n }}-texto_habilidades" data-bloco="habilidades">
-      <c-textarea id="{{ n }}-texto_habilidades" name="{{ n }}-texto_habilidades" rows="4" :editavel="pode_infograficos">{{ inf.texto_habilidades }}</c-textarea>
-      {% include "ui/parciais/revista_inf_template.html" with secoes=textos_template.habilidades %}
-    </c-campo>
+    {# D-323: um bloco por passo, na ordem do tour; o "Texto do +" é o modal inteiro do botão + do passo. #}
+    <section class="inf-bloco" aria-labelledby="{{ n }}-bloco-descritor">
+      <h4 class="inf-bloco-titulo" id="{{ n }}-bloco-descritor"><span class="revista-passo-num" aria-hidden="true">1</span> {{ titulos_passo.descritor }}</h4>
+      <c-campo rotulo="Habilidade destacada" para="{{ n }}-habilidade">
+        <c-input type="text" id="{{ n }}-habilidade" name="{{ n }}-habilidade" maxlength="500" value="{{ inf.habilidade }}" :editavel="pode_infograficos" />
+      </c-campo>
+      <c-campo rotulo="Texto do botão +" para="{{ n }}-texto_descritor">
+        <c-textarea id="{{ n }}-texto_descritor" name="{{ n }}-texto_descritor" rows="4" :editavel="pode_infograficos">{{ inf.texto_descritor }}</c-textarea>
+      </c-campo>
+      {% include "ui/parciais/revista_inf_template.html" with secoes=textos_template.descritor %}
+    </section>
 
-    {# Junto do ❷ (D-258); irmã dos blocos: só some com Habilidades e Progressão desligados. #}
-    <div class="inf-grade" data-bloco="grade">
+    {# A grade é das Habilidades e da Progressão: o bloco só some com os dois passos desligados (data-bloco="grade"). #}
+    <section class="inf-bloco" data-bloco="grade" aria-labelledby="{{ n }}-bloco-habilidades">
+      <h4 class="inf-bloco-titulo" id="{{ n }}-bloco-habilidades"><span class="revista-passo-num" aria-hidden="true">2</span> {{ titulos_passo.habilidades }}</h4>
+      <div class="inf-bloco" data-bloco="habilidades">
+        <c-campo rotulo="Texto do botão +" para="{{ n }}-texto_habilidades">
+          <c-textarea id="{{ n }}-texto_habilidades" name="{{ n }}-texto_habilidades" rows="4" :editavel="pode_infograficos">{{ inf.texto_habilidades }}</c-textarea>
+        </c-campo>
+        {% include "ui/parciais/revista_inf_template.html" with secoes=textos_template.habilidades %}
+      </div>
+
+      {# Junto do ❷ (D-258). #}
+      <div class="inf-grade">
       <h4 class="rotulo" id="{{ n }}-grade-titulo">Referencial por etapa</h4>
       <c-aviso tag="p" class="inf-ref-aviso"><c-icone nome="link" /><span>Clique no elo entre duas etapas para juntar as células delas, na marca ou na habilidade. Vazio sem juntar fica vazio no infográfico.</span></c-aviso>
       {% comment %}D-303: grade em CSS grid. O elo entre a etapa de cima e esta é o checkbox junta_* desta (o autosave grava "on" ou vazio);
@@ -68,13 +76,23 @@ Sem permissão ou revista arquivada: os mesmos campos, `disabled`.
       </div>
     </div>
 
-    <c-campo rotulo="Texto do clique ❸ (progressão)" para="{{ n }}-texto_progressao" data-bloco="progressao">
-      <c-textarea id="{{ n }}-texto_progressao" name="{{ n }}-texto_progressao" rows="4" :editavel="pode_infograficos">{{ inf.texto_progressao }}</c-textarea>
-      {% include "ui/parciais/revista_inf_template.html" with secoes=textos_template.progressao %}
-    </c-campo>
+    </section>
 
-    <div class="inf-itens" data-bloco="tarefas">
+    <section class="inf-bloco" data-bloco="progressao" aria-labelledby="{{ n }}-bloco-progressao">
+      <h4 class="inf-bloco-titulo" id="{{ n }}-bloco-progressao"><span class="revista-passo-num" aria-hidden="true">3</span> {{ titulos_passo.progressao }}</h4>
+      <c-campo rotulo="Texto do botão +" para="{{ n }}-texto_progressao">
+        <c-textarea id="{{ n }}-texto_progressao" name="{{ n }}-texto_progressao" rows="4" :editavel="pode_infograficos">{{ inf.texto_progressao }}</c-textarea>
+      </c-campo>
+      {% include "ui/parciais/revista_inf_template.html" with secoes=textos_template.progressao %}
+    </section>
+
+    <section class="inf-bloco" data-bloco="tarefas" aria-labelledby="{{ n }}-bloco-tarefas">
+      <h4 class="inf-bloco-titulo" id="{{ n }}-bloco-tarefas"><span class="revista-passo-num" aria-hidden="true">4</span> {{ titulos_passo.tarefas }}</h4>
+      <c-campo rotulo="Texto do botão +" para="{{ n }}-texto_tarefas">
+        <c-textarea id="{{ n }}-texto_tarefas" name="{{ n }}-texto_tarefas" rows="4" :editavel="pode_infograficos">{{ inf.texto_tarefas }}</c-textarea>
+      </c-campo>
       {% include "ui/parciais/revista_inf_template.html" with secoes=textos_template.tarefas %}
+    <div class="inf-itens">
       {% for posicao, item in inf.itens %}{% with ps=posicao|stringformat:"s" %}{% with c=n|add:"-item-"|add:ps %}
       <fieldset class="inf-item">
         <legend class="rotulo">Tarefa {{ posicao }}</legend>
@@ -121,6 +139,11 @@ Sem permissão ou revista arquivada: os mesmos campos, `disabled`.
       </fieldset>
       {% endwith %}{% endwith %}{% endfor %}
     </div>
+      <c-campo rotulo="Fechamento das tarefas" para="{{ n }}-texto_fechamento_tarefas">
+        <c-textarea id="{{ n }}-texto_fechamento_tarefas" name="{{ n }}-texto_fechamento_tarefas" rows="4" aria-describedby="{{ n }}-texto_fechamento_tarefas-ajuda" :editavel="pode_infograficos">{{ inf.texto_fechamento_tarefas }}</c-textarea>
+        <p class="ajuda" id="{{ n }}-texto_fechamento_tarefas-ajuda">Na página, logo depois do infográfico: compara os itens desta revista. Opcional.</p>
+      </c-campo>
+    </section>
   </c-card>
   {% endwith %}{% endwith %}
   {% empty %}
