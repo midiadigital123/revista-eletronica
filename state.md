@@ -2,16 +2,13 @@
 
 ## Estado atual
 <!-- sobrescrever a cada atualização -->
-K-067 (D-322) na `feat/telas-rapidas` (worktree `../revista-express-trabalho`, commit `5d8a565`), mesclada na `integ/telas-rapidas` com a suíte verde e, com o "ok" do usuário, na `main` com push: Painel, Projetos e Impresso abrem na hora.
-Funcionando: a casca da página responde em ~5 ms (4–5 consultas; antes 2,6 s e ~1.260 consultas) com o cartão "Calculando a situação das revistas…" (centrado, cartão do vazio com esqueleto de 3 barras, `_componentes/carregando.html`); o HTMX traz a lista em ~1,5 s (memos `resolver.lote()` e `texto._renderizar`). Erro no fragmento: o cartão vira "Não foi possível calcular…" com a causa e "Recarregar a página" (sem toast repetido). Conferido no navegador na 8040 (1280 px e 390 px, carregando, erro 500 e lista). `test_lote.py` 5 OK; E2E painel/projeto/impresso/etapa-projeto 18 OK (4 pulados por dado da demonstração). Os 4 `ponytail:` do assunto agora citam o teto novo.
-Conferido pelo usuário na 8002 (03/12): "Tudo certo".
-Suíte Django 1165 OK (9 pulados); `makemigrations --check` limpo; `trail check`: 12 falsos positivos por palavras em comum, explicados no commit.
-Conferido pelo usuário também na 8000 (03/12), depois do merge na `main` e do push.
-Quebrado/pendente: nada da K-067. A 8002 ficou de pé; a `e2e-suite` (8040) foi derrubada e o volume dela apagado a pedido do usuário (03/12): para os E2E, recriar pelo `docs/e2e.md`.
+Passo 6 de 6: K-068 (D-323) pronta, em Review; `feat/f2-textos-cliques` mesclada na `integ/f2-textos-cliques` (worktree `../revista-express-trabalho`).
+Funcionando: suíte Django 1178 OK (9 pulados); modal de cada clique só com o campo do infográfico; ficha em 4 blocos; template F2 com 7 seções e títulos fixos; 8002 migrada (0038) e o infográfico 2 reparado; revisão final com I-1 (CRLF na 0038) e I-2 (título fixo pelo texto inteiro) corrigidos.
+Quebrado/pendente: E2E ajustado e não rodado (sem credencial de admin no ambiente); 5 minors anotados (M-1 a M-5, ledger), M-4 pede decisão do usuário (pendência do Descritor); merge na `main` só com o "ok" do usuário.
 
 ## Próxima ação
 <!-- sobrescrever: UMA ação concreta -->
-Nada pendente da K-067. Escolher o próximo card (K-048 etapa 11, K-033 E2E da temporada ou K-031 fase 5 do F2).
+Usuário: abrir a prévia F2 da revista 1 na 8002 e clicar no + do Descritor (texto uma vez só).
 
 ## Plano
 <!-- plano completo: plans/revista-express-django.md -->
@@ -2627,6 +2624,15 @@ Ver `kanban.md` (skill `kanban`; S01–S18 e fases do F2 migrados para cards em 
 - **Arquivos afetados:** `app/nucleo/texto.py`, `app/nucleo/servicos/resolver.py`, `app/nucleo/urls/{painel,ui_painel,ui_projeto,ui_impresso}.py`, templates do painel, da lista de projetos e do impresso, testes das três telas
 - **Status:** ativa
 
+### D-323 — F2: um clique, um campo; títulos dos passos fixos no código (2026-12-03 15:00)
+- **Contexto:** o usuário abriu o + do descritor e viu o texto duplicado: o modal ❶ soma a seção `dlg-descritor` do template com o campo `texto_descritor`, e o seed dos Word (D-298) pôs no campo os 3 parágrafos genéricos que já estão no template (a D-258 corrigiu só a demo). Cada clique seguia uma regra (❶ soma, ❷ ❸ só campo, ❹ só template), e os títulos vinham de 3 lugares que já divergiam (SVG "na BNCC", template "no referencial curricular", ficha "Texto do clique ❷").
+- **Decisão (escolhas do usuário em 03/12):** (1) um modal, um campo: os 4 cliques são campos do infográfico (`texto_descritor`, `texto_habilidades`, `texto_progressao` e o novo `texto_tarefas`); saem do template `dlg-descritor` e `dlg-tarefas`; (2) o "Fechamento das tarefas" vira campo do infográfico (`texto_fechamento_tarefas`), porque comenta os itens daquela revista; saem `tarefas-fechamento-alfa` e `-outras` (substitui a D-306 nesse ponto); (3) títulos dos 4 passos fixos no código (`TITULOS_PASSO`): balão do tour, título do modal, ficha e impresso; o template `passo-*` guarda só o texto do balão. Template F2 fica com 7 seções: abertura, 4 `passo-*`, `fechamento-alfa`, `fechamento-outras`. Ficha em 4 blocos na ordem do tour. Migração 0038: ❶ recebe o `dlg-descritor` efetivo só se ainda não começa com ele; os campos novos recebem as seções efetivas; versão nova do template sem as 4 seções; cópias delas apagadas. Sem volta (o texto antigo fica na versão anterior), aprovado pelo usuário com o plano.
+- **Motivo:** cada texto do leitor com um lugar só; o que é próprio da revista mora na revista; a duplicação some sem cirurgia nos dados do seed (o campo ❶ já tem o texto inteiro, como no Word).
+- **Descartadas:** manter a soma e cortar os 3 parágrafos do campo ❶ (duas telas para entender um modal); fechamento das tarefas no template (o texto cita os itens); títulos editáveis no template (voltariam a divergir do SVG).
+- **Consequência:** o resolvido muda em toda revista com F2; o "Validado" e o "Revista Impressa Atualizada" caem e precisam ser refeitos.
+- **Arquivos afetados:** `models/revista.py`, migração 0038, `texto.py`, `templates_texto.py`, `servicos/f2.py`, `servicos/html.py`, `servicos/resolver.py`, `servicos/pendencias.py`, `servicos/seed_infografico.py`, `nucleo/infografico.py`, `urls/ui_revista.py`, `templates/ui/parciais/revista_infograficos.html`, seeds, `scripts/docx_infografico.py`, docs.
+- **Status:** ativa
+
 ## Perguntas em aberto
 - [x] (respondida em 30/11: ficam só na linha de comando) (30/11, D-320) `exportar_banco`, `limpar_banco` e `preencher_banco` sem controle na tela B (regra D-189/D-210). A exceção à D-189/D-210 está aprovada pelo usuário.
 - [x] (respondida em 30/11: o parágrafo do 3º ano está correto) (30/11, D-317) O "Agora é com você" de MT Outras Etapas veio igual ao do Alfa: cita "estudantes do 3º ano" e "Referencial Curricular da Rede" (o texto antigo dizia "referencial curricular do estado"). Confirmar que é isso mesmo — depende de: Pedagógica
@@ -2743,6 +2749,10 @@ Ver `kanban.md` (skill `kanban`; S01–S18 e fases do F2 migrados para cards em 
 - [ ] (18/11, D-273) Unificar os dois jeitos de "voltar" (link simples em 13 telas × trilha em `<nav>` em 2, a mais acessível)? Muda o visual das 13 — depende de: Otavio
 
 ## Sessões
+### 2026-12-03 15:00
+- K-068: modal ❶ do F2 com texto duplicado (template + campo). Plano aprovado: um clique, um campo; fechamento das tarefas no infográfico; títulos fixos (D-323). Branches `integ/f2-textos-cliques` e `feat/f2-textos-cliques`.
+- K-068: passos 1–6 implementados (commits f6fbde0..e94a35e); suíte 1175 OK; 8002 migrada (o painel dava 500 porque faltava a 0038).
+- K-068: revisão final (subagente): I-1, a 0038 duplicava o ❶ quando o campo tinha \r\n (causa: comparação sem normalizar; corrigido comparando só as palavras; infográfico 2 da 8002 restaurado pelo histórico); I-2, o título fixo dava para burlar pelo texto inteiro (corrigido no `TemplateForm.clean_texto`). Suíte 1178 OK. Card para Review; merge na `integ/f2-textos-cliques`.
 ### 2026-12-03 14:00
 - K-067: lentidão de Painel, Projetos e Impresso medida (~2,6 s, 66 resolver por página) e planejada (D-322): memos + status carregado depois. Branches `integ/telas-rapidas` e `feat/telas-rapidas` na worktree `../revista-express-trabalho`.
 - K-067: cartão "Calculando…" com o visual do vazio (pedido do usuário, ui-ux-pro-max); casca 5 ms e fragmento ~1,5 s na 8002; E2E 18 OK na 8040 (criado o `imp-e2e` na stack E2E). Card para Review.

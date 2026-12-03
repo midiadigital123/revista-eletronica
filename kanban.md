@@ -6,8 +6,14 @@
 - **K-033** S18 — E2E da temporada
 
 ## Doing
-
 ## Review
+- **K-068** F2: um clique, um campo; títulos dos passos fixos (`feat/f2-textos-cliques` → `integ/f2-textos-cliques`, worktree `../revista-express-trabalho`) · D-323 · suíte 1178 OK; mesclada na `integ`; aguarda: conferir na 8002 (+ do Descritor uma vez só), rodar o E2E (`infografico`, `templates`) e dar o "ok" para a `main`
+  - [x] modelo e migração 0038
+  - [x] texto/templates_texto e editor de templates
+  - [x] resolver, f2, html, impresso e pendências
+  - [x] ficha em 4 blocos
+  - [x] seed, conversor e demo
+  - [ ] docs, suíte, E2E e conferência na 8002
 ## Done
 - **K-067** Painel, Projetos e Impresso rápidos: memos no resolver e status carregado depois (`feat/telas-rapidas` → `integ/telas-rapidas`, worktree `../revista-express-trabalho`) · D-322 · casca 5 ms, lista ~1,5 s (antes 2,6 s); suíte e E2E verdes; conferido pelo usuário na 8002 (03/12); suíte 1165 OK; commit `5d8a565`, mesclada na `integ/telas-rapidas`; mesclada na `main` com o "ok" do usuário; conferido na 8000; com push · 2026-12-03
 - **K-066** Intervalo mínimo preso em "Salvando…": modal de impacto invisível no popover fechado (`feat/impacto-popover` → `integ/impacto-popover`, worktree `../revista-express-trabalho`) · D-321 · conferido pelo usuário na 8002 (modal aparece ao clicar fora) · commit `41a0406`; na `integ` em `8ec16b6` ; mesclada na `main` com o "ok" do usuário; conferido na 8000; com push · 2026-12-03
