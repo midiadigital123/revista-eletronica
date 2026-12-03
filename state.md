@@ -2,15 +2,15 @@
 
 ## Estado atual
 <!-- sobrescrever a cada atualização -->
-K-066 (D-321) na `feat/impacto-popover` (worktree `../revista-express-trabalho`, commit `41a0406`; mesclada na `integ/impacto-popover` em `8ec16b6`): o intervalo mínimo em Configurações da matriz ficava em "Salvando…" para sempre quando a pessoa saía do campo clicando fora (ou com Esc) e a mudança tirava o Validado. O modal de impacto abria dentro do popover já fechado, invisível. Correção de uma linha em `campoAuto.pedirConfirmacao` (`autosave.js`): em popover fechado, o modal vai para o body. E2E novo em `mec.spec.ts` (saída por clique fora) falha sem a correção e passa com ela; `mec.spec.ts` 4 OK (2 pulados: Impresso sem usuário), suíte Django 1160 OK (9 pulados), régua OK. Rodado na stack `e2e-suite` (porta 8040, imagem reconstruída).
+K-066 (D-321) na `feat/impacto-popover` (worktree `../revista-express-trabalho`, commit `41a0406`; mesclada na `integ/impacto-popover` em `8ec16b6` e, com o "ok" do usuário, na `main` (sem push)): o intervalo mínimo em Configurações da matriz ficava em "Salvando…" para sempre quando a pessoa saía do campo clicando fora (ou com Esc) e a mudança tirava o Validado. O modal de impacto abria dentro do popover já fechado, invisível. Correção de uma linha em `campoAuto.pedirConfirmacao` (`autosave.js`): em popover fechado, o modal vai para o body. E2E novo em `mec.spec.ts` (saída por clique fora) falha sem a correção e passa com ela; `mec.spec.ts` 4 OK (2 pulados: Impresso sem usuário), suíte Django 1160 OK (9 pulados), régua OK. Rodado na stack `e2e-suite` (porta 8040, imagem reconstruída).
 Antes: K-065 (D-320) na `main` (sem push): `exportar_banco`, `limpar_banco`, `preencher_banco`.
 Funcionando: com o popover fechado antes da resposta, o modal "tira o Validado" aparece; Cancelar/Esc volta o valor e o status sai do "Salvando…".
 Conferido pelo usuário na 8002 (03/12 13:07, 2EF LP da Comunitária): clicando fora, o modal "tira o Validado de 1 revista(s)" aparece.
-Quebrado/pendente: merge na `main`. O dev (8000) só ganha a correção depois do merge na `main` (o `app/` é montado, basta recarregar a página).
+Quebrado/pendente: push da `main`. O dev (8000) já lê a correção (o `app/` é montado): basta recarregar a página. A 8002 (worktree) ficou de pé.
 
 ## Próxima ação
 <!-- sobrescrever: UMA ação concreta -->
-Dizer "commite" para gravar a K-066 na `feat/impacto-popover` e mesclar na `integ/impacto-popover`.
+Recarregar a 8000 na matriz 2EF, mudar o intervalo e clicar fora: o modal tem de aparecer. Depois dizer "push" para publicar a `main`.
 
 ## Plano
 <!-- plano completo: plans/revista-express-django.md -->
