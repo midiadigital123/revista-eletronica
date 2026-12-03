@@ -2,11 +2,11 @@
 
 ## Estado atual
 <!-- sobrescrever a cada atualização -->
-K-067 (D-322) na `feat/telas-rapidas` (worktree `../revista-express-trabalho`, commit `5d8a565`), mesclada na `integ/telas-rapidas` com a suíte verde e, com o "ok" do usuário, na `main` (sem push): Painel, Projetos e Impresso abrem na hora.
+K-067 (D-322) na `feat/telas-rapidas` (worktree `../revista-express-trabalho`, commit `5d8a565`), mesclada na `integ/telas-rapidas` com a suíte verde e, com o "ok" do usuário, na `main` com push: Painel, Projetos e Impresso abrem na hora.
 Funcionando: a casca da página responde em ~5 ms (4–5 consultas; antes 2,6 s e ~1.260 consultas) com o cartão "Calculando a situação das revistas…" (centrado, cartão do vazio com esqueleto de 3 barras, `_componentes/carregando.html`); o HTMX traz a lista em ~1,5 s (memos `resolver.lote()` e `texto._renderizar`). Erro no fragmento: o cartão vira "Não foi possível calcular…" com a causa e "Recarregar a página" (sem toast repetido). Conferido no navegador na 8040 (1280 px e 390 px, carregando, erro 500 e lista). `test_lote.py` 5 OK; E2E painel/projeto/impresso/etapa-projeto 18 OK (4 pulados por dado da demonstração). Os 4 `ponytail:` do assunto agora citam o teto novo.
 Conferido pelo usuário na 8002 (03/12): "Tudo certo".
 Suíte Django 1165 OK (9 pulados); `makemigrations --check` limpo; `trail check`: 12 falsos positivos por palavras em comum, explicados no commit.
-Quebrado/pendente: nada da K-067; sem push. Sem migração: a 8000 só precisa recarregar a página.
+Quebrado/pendente: nada da K-067. Sem migração: a 8000 só precisa recarregar a página.
 
 ## Próxima ação
 <!-- sobrescrever: UMA ação concreta -->
@@ -2746,7 +2746,7 @@ Ver `kanban.md` (skill `kanban`; S01–S18 e fases do F2 migrados para cards em 
 - K-067: lentidão de Painel, Projetos e Impresso medida (~2,6 s, 66 resolver por página) e planejada (D-322): memos + status carregado depois. Branches `integ/telas-rapidas` e `feat/telas-rapidas` na worktree `../revista-express-trabalho`.
 - K-067: cartão "Calculando…" com o visual do vazio (pedido do usuário, ui-ux-pro-max); casca 5 ms e fragmento ~1,5 s na 8002; E2E 18 OK na 8040 (criado o `imp-e2e` na stack E2E). Card para Review.
 - K-067: usuário conferiu na 8002; suíte 1165 OK; commit `5d8a565` e merge na `integ/telas-rapidas`.
-- K-067: "ok" do usuário; `integ/telas-rapidas` mesclada na `main` (sem push).
+- K-067: "ok" do usuário; `integ/telas-rapidas` mesclada na `main` e enviada (push `4e93c75`).
 ### 2026-12-03 13:00
 - K-066: "Salvando…" eterno no intervalo mínimo da 2EF. Causa pelo log (`200 1173` = resposta de impacto) e pelo código: modal de impacto dentro do popover fechado (D-321). Correção em `autosave.js`, E2E novo (vermelho sem a correção, verde com ela), suíte 1160 OK. Usuário conferiu na 8002.
 ### 2026-11-30 18:00
