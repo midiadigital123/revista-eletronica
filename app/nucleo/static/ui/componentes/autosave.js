@@ -246,7 +246,9 @@ document.addEventListener("alpine:init", () => {
       dialogo.setAttribute("data-autosave", "");
       dialogo.addEventListener("close", () => this.fechouImpacto(dialogo));
       this.impacto = { campo: c, dialogo };
-      this.$root.append(dialogo); // o Alpine inicia o `impacto` do U2, que abre sozinho
+      // O Alpine inicia o `impacto` do U2, que abre sozinho. Num popover que já fechou (clique fora ou Esc
+      // antes da resposta), o modal ficaria invisível e o status preso em "Salvando…" (D-321): vai para o body.
+      (this.$root.closest("[popover]:not(:popover-open)") ? document.body : this.$root).append(dialogo);
     },
     fechouImpacto(dialogo) {
       if (this.impacto?.dialogo === dialogo) {

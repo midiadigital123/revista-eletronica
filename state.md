@@ -2,20 +2,15 @@
 
 ## Estado atual
 <!-- sobrescrever a cada atualização -->
-K-065 (D-320) na `feat/portar-banco` (worktree `../revista-express-trabalho`, commit `e8b8007`; mesclada na `integ/portar-banco` em `20e72ef` e, com o "ok" do usuário, na `main` (sem push): três comandos para portar dados entre máquinas sem tocar nos usuários: `exportar_banco` (zip com dados do `nucleo` e `media/`), `limpar_banco --confirmar` e `preencher_banco` (de um zip ou de `--seeds`). Serviço `servicos/portabilidade.py`, teste `test_portabilidade.py` (8 testes OK; suíte Django 1160 OK, 9 pulados; `makemigrations --check` limpo), seção nova em `docs/docker.md`. Conferido com dados reais: o banco da 8002 (10.287 registros, 1.772 arquivos de media) exportado e carregado num banco novo de outra stack deu contagem idêntica nas 48 tabelas (só o `bloqueio` fica fora, de propósito) e deixou o usuário extra do destino intacto. O banco da 8002 recebeu a migração 0037 nesse teste.
-Antes: K-064 (D-319) na `main` com push (merge `6acb3d5`, via `feat/f2-url-template-mt` → `integ/f2-url-template-mt`, commit `902b42b`): a URL do template do infográfico de MT (`Avaliacao_e_Curriculo_2026_Template_MT.pdf`, enviada pela Pedagógica em 30/11) substitui o `#pendente` nos 2 links de MT (seed `f2-mt.hbs` e migração 0037, só onde ainda estava pendente). Nenhum link de template fica `#pendente`. Suíte Django 1152 OK (9 pulados). Banco do 8000: 0036 e 0037 aplicadas e conferidas (LP e MT com 0 `#pendente`, em templates e cópias).
-Antes: K-063 (D-318) na `main` com push (merge `0543d7d`, via `feat/f2-url-template-lp` → `integ/f2-url-template-lp`, commit `d191f4b`): a URL do template do infográfico de LP (`Avaliacao_e_Curriculo_2026_Template_LP.pdf`, enviada pela Pedagógica em 30/11) substitui o `#pendente` nos 2 links de LP (seed `f2-lp.hbs` e migração 0036, só onde ainda estava pendente). O link de MT segue `#pendente`. Suíte Django 1147 OK (9 pulados). A Pedagógica confirmou em 30/11 que o parágrafo do "3º ano" no fechamento de MT Outras está correto. A stack da 8002 está derrubada (volume preservado; só sobe quando houver mudança nova).
-Antes: K-062 (D-317) na `main` com push (merge `2c6205d`, learnings em `cf18818`), via `feat/f2-mt-outras` → `integ/f2-mt-outras` na worktree `../revista-express-trabalho` (commits `360cb13` seed e `529f7f3` fechamento): Word de MT Outras Etapas (30/11) vira seed (`mt-outras.json` + 4 PNG, equações em LaTeX), "Agora é com você" de MT Outras com o texto do Word, e "Fechamento das tarefas" (Alfa e Outras) de MT vazio, por seção opcional. Migração 0035 aplicada no banco da 8002. Suíte Django 1142 OK (9 pulados), `makemigrations --check` limpo.
-Antes: K-061 (D-316), K-060 (D-315) e K-059 (D-314) na `main` com push.
-Funcionando: o seed de MT Outras valida; a cascata cria o infográfico de MT Outras já preenchido; o template de MT salva com as 2 seções de tarefas vazias; a página F2 não mostra o bloco vazio.
-Carga na 8002 (rodada pelo usuário em 30/11): `mt-outras.json` preencheu os 31 infográficos de MT Outras (1271 campos, 0 revistas perderam o Validado); LP e MT Alfa sem mudança. Conferido pelo HTML do preview (revista 2, MT): 12 etapas com marcas `---IAAAACRRR`, 4 itens com imagem, 3 fórmulas em MathML, sem o bloco "Fechamento das tarefas" e com o "Agora é com você" novo.
-Conferido no navegador pelo usuário (8002, `/preview/2/f2/outras/`, 30/11): modal "Nível 4" com a fração `600/x = 2/3 · 4/5` em tamanho cheio, 4 níveis com a habilidade, sem o bloco "Fechamento das tarefas".
-Banco do 8000 (rodado pelo usuário em 30/11): migração 0035 aplicada e `carregar_infograficos` preencheu 31 infográficos de MT Outras (1271 campos, 0 revistas perderam o Validado); LP e MT Alfa sem mudança.
-Quebrado/pendente: E2E não rodado; as stacks 8002 e a worktree `../revista-express-trabalho` (em `integ/f2-url-template-mt`) estão sem uso.
+K-066 (D-321) na `feat/impacto-popover` (worktree `../revista-express-trabalho`, commit `41a0406`): o intervalo mínimo em Configurações da matriz ficava em "Salvando…" para sempre quando a pessoa saía do campo clicando fora (ou com Esc) e a mudança tirava o Validado. O modal de impacto abria dentro do popover já fechado, invisível. Correção de uma linha em `campoAuto.pedirConfirmacao` (`autosave.js`): em popover fechado, o modal vai para o body. E2E novo em `mec.spec.ts` (saída por clique fora) falha sem a correção e passa com ela; `mec.spec.ts` 4 OK (2 pulados: Impresso sem usuário), suíte Django 1160 OK (9 pulados), régua OK. Rodado na stack `e2e-suite` (porta 8040, imagem reconstruída).
+Antes: K-065 (D-320) na `main` (sem push): `exportar_banco`, `limpar_banco`, `preencher_banco`.
+Funcionando: com o popover fechado antes da resposta, o modal "tira o Validado" aparece; Cancelar/Esc volta o valor e o status sai do "Salvando…".
+Conferido pelo usuário na 8002 (03/12 13:07, 2EF LP da Comunitária): clicando fora, o modal "tira o Validado de 1 revista(s)" aparece.
+Quebrado/pendente: commit e merge na `integ/impacto-popover`. O dev (8000) só ganha a correção depois do merge na `main` (o `app/` é montado, basta recarregar a página).
 
 ## Próxima ação
 <!-- sobrescrever: UMA ação concreta -->
-Nada pendente do K-065. Dizer "push" para publicar a `main`, ou escolher o próximo card (K-048 etapa 11, K-033 E2E da temporada ou K-031 fase 5 do F2).
+Dizer "commite" para gravar a K-066 na `feat/impacto-popover` e mesclar na `integ/impacto-popover`.
 
 ## Plano
 <!-- plano completo: plans/revista-express-django.md -->
@@ -2614,6 +2609,14 @@ Ver `kanban.md` (skill `kanban`; S01–S18 e fases do F2 migrados para cards em 
 - **Arquivos afetados:** `app/nucleo/servicos/portabilidade.py`, `app/nucleo/management/commands/{exportar_banco,limpar_banco,preencher_banco}.py`, `app/nucleo/tests/test_portabilidade.py`, `docs/docker.md`
 - **Status:** ativa
 
+### D-321 — Modal de impacto do autosave sai do popover fechado (2026-12-03 13:00)
+- **Contexto:** na 2EF LP da Comunitária, trocar o intervalo mínimo em Configurações deixava o status em "Salvando…" para sempre. O log mostrou `POST /ui/matriz/mec/1/intervalo/ 200 1173`: a resposta de impacto (revistas perdem o Validado), nada gravado. O `campoAuto.pedirConfirmacao` punha o `<dialog>` dentro do form, que mora no popover `#mec-config`. Quem sai do campo clicando fora (ou com Esc) fecha o popover antes da resposta; o `showModal()` abre dentro de um ancestral `display:none`, o modal fica invisível e o campo segue à espera da confirmação. Com Tab ou Enter o popover segue aberto e funciona, por isso o E2E não pegou.
+- **Decisão:** se o form estiver num popover fechado, o diálogo vai para o `document.body` (como o `ordenavel` já faz); senão continua no form, e o modal abre sobre o popover aberto, que segue aberto. O `impacto` acha o form pelo `data-form`, então funciona fora dele.
+- **Motivo:** corrige na função comum, para todo `campoAuto` em popover, com uma linha.
+- **Descartadas:** reabrir o popover antes do modal — surpreende quem clicou para sair; sempre no body — o `showModal()` fora do popover fecha o popover aberto e quebra o foco de volta no campo ao cancelar.
+- **Arquivos afetados:** `app/nucleo/static/ui/componentes/autosave.js`, `app/e2e/tests/mec.spec.ts`
+- **Status:** ativa
+
 ## Perguntas em aberto
 - [x] (respondida em 30/11: ficam só na linha de comando) (30/11, D-320) `exportar_banco`, `limpar_banco` e `preencher_banco` sem controle na tela B (regra D-189/D-210). A exceção à D-189/D-210 está aprovada pelo usuário.
 - [x] (respondida em 30/11: o parágrafo do 3º ano está correto) (30/11, D-317) O "Agora é com você" de MT Outras Etapas veio igual ao do Alfa: cita "estudantes do 3º ano" e "Referencial Curricular da Rede" (o texto antigo dizia "referencial curricular do estado"). Confirmar que é isso mesmo — depende de: Pedagógica
@@ -2730,6 +2733,8 @@ Ver `kanban.md` (skill `kanban`; S01–S18 e fases do F2 migrados para cards em 
 - [ ] (18/11, D-273) Unificar os dois jeitos de "voltar" (link simples em 13 telas × trilha em `<nav>` em 2, a mais acessível)? Muda o visual das 13 — depende de: Otavio
 
 ## Sessões
+### 2026-12-03 13:00
+- K-066: "Salvando…" eterno no intervalo mínimo da 2EF. Causa pelo log (`200 1173` = resposta de impacto) e pelo código: modal de impacto dentro do popover fechado (D-321). Correção em `autosave.js`, E2E novo (vermelho sem a correção, verde com ela), suíte 1160 OK. Usuário conferiu na 8002.
 ### 2026-11-30 18:00
 - K-064: a Pedagógica mandou a URL do template de MT (D-319). Branch `feat/f2-url-template-mt` na worktree `../revista-express-trabalho`; suíte 1152 OK; `main` com push; `migrate` rodado no 8000 (0037 OK; 0036 já estava) e conferido por leitura.
 ### 2026-11-30 17:00
