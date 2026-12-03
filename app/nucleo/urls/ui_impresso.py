@@ -17,6 +17,7 @@ from django.views.decorators.http import require_POST
 
 from nucleo.contexto import ano_da_sessao
 from nucleo.models import Ano, Revista
+from nucleo.servicos import resolver
 from nucleo.ui_bloqueio import e_htmx
 from nucleo.urls.impresso import estado, gravar, pode_marcar, situacao
 from nucleo.urls.painel import revistas_do_ano
@@ -40,12 +41,19 @@ def _impresso(request, ano):
         return redirect("ui_impresso", ano_da_sessao(request).ano) if anos else redirect("ui_anos")
     ano = get_object_or_404(Ano, ano=ano)
     pedido = request.GET.get("revista", "")
-    if e_htmx(request):  # só o detalhe: não recalcula a lista
+    if not e_htmx(request):  # D-322: a casca responde na hora; a lista (cada revista resolvida) vem pelo HTMX
+        q = request.GET.copy()
+        q["parte"] = "lista"
+        ctx = {"secao": "impresso", "ano": ano, "anos": anos, "url_lista": f"{request.path}?{q.urlencode()}"}
+        return TemplateResponse(request, "ui/impresso/impresso.html", ctx)
+    if request.GET.get("parte") != "lista":  # só o detalhe: não recalcula a lista
         revista = get_object_or_404(revistas_do_ano(ano), pk=pedido) if pedido.isdigit() else None
         ctx = {"detalhe": revista and _detalhe(request, situacao(revista)), "ano": ano}
         return TemplateResponse(request, "ui/parciais/impresso_detalhe.html", ctx)
-    # ponytail: resolve cada revista do ano, como o painel; cache por hash se a lista ficar lenta.
-    itens = [situacao(r) for r in revistas_do_ano(ano)]
+    # ponytail: resolve cada revista do ano, só no fragmento (~1,3 s com 66 revistas, D-322); cache por hash entre
+    # requisições se passar de ~3 s (pede tirar as gravações fora do simple-history).
+    with resolver.lote():  # D-322: os descritores de cada MEC são lidos uma vez para todas as revistas
+        itens = [situacao(r) for r in revistas_do_ano(ano)]
     escolhida = (
         next((i for i in itens if str(i["revista"].pk) == pedido), None)
         or next((i for i in itens if i["pendente"] and i["validada"]), None)  # o que o impresso já pode marcar
@@ -58,7 +66,7 @@ def _impresso(request, ano):
         "para_marcar": sum(i["pendente"] and i["validada"] for i in itens),
         "aguardando": sum(i["pendente"] and not i["validada"] for i in itens),
     }  # fmt: skip
-    return TemplateResponse(request, "ui/impresso/impresso.html", ctx)
+    return TemplateResponse(request, "ui/parciais/impresso_lista.html", ctx)
 
 
 @require_POST

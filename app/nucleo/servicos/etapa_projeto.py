@@ -191,7 +191,8 @@ def revisao(mec):
 
 def pendente(mec):
     """A base mudou desde a cópia e ninguém revisou: a condição da lacuna "base" (o resolver pergunta aqui)."""
-    # ponytail: uma foto da base por chamada (o resolver chama por etapa do projeto); cache se a página ficar lenta.
+    # ponytail: uma foto da base por chamada (o resolver chama por etapa do projeto), fora do memo do resolver.lote()
+    # (D-322); pôr no memo se o perfil das listas mostrar esta linha.
     return bool(mec.projeto_id and mec.base_id and hash_foto(foto(mec.base)) != hash_foto(mec.base_foto))
 
 
