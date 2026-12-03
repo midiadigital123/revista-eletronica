@@ -2,13 +2,13 @@
 
 ## Estado atual
 <!-- sobrescrever a cada atualização -->
-Passo 6 de 6: K-068 (D-323) pronta, em Review; `feat/f2-textos-cliques` mesclada na `integ/f2-textos-cliques` (worktree `../revista-express-trabalho`).
-Funcionando: suíte Django 1178 OK (9 pulados); modal de cada clique só com o campo do infográfico; ficha em 4 blocos; template F2 com 7 seções e títulos fixos; 8002 migrada (0038) e o infográfico 2 reparado; revisão final com I-1 (CRLF na 0038) e I-2 (título fixo pelo texto inteiro) corrigidos.
-Quebrado/pendente: E2E ajustado e não rodado (sem credencial de admin no ambiente); 5 minors anotados (M-1 a M-5, ledger), M-4 pede decisão do usuário (pendência do Descritor); merge na `main` só com o "ok" do usuário.
+K-068 (D-323) concluída: `integ/f2-textos-cliques` mesclada na `main` (`d6a9939`) com o "ok" do usuário, sem push.
+Funcionando: 8000 migrada (0038): 66 revistas resolvem, nenhum ❶ duplicado, 120 infográficos com o texto do ❹; modal de cada clique só com o campo do infográfico; ficha em 4 blocos; template F2 com 7 seções e títulos fixos.
+Quebrado/pendente: E2E ajustado e não rodado (sem credencial de admin no ambiente); M-4 (pendência do Descritor em revista sem template F2/seed) pede decisão; revistas com F2 precisam ser validadas de novo; push da `main` aguarda o usuário.
 
 ## Próxima ação
 <!-- sobrescrever: UMA ação concreta -->
-Usuário: abrir a prévia F2 da revista 1 na 8002 e clicar no + do Descritor (texto uma vez só).
+Usuário: abrir a prévia F2 de uma revista LP na 8000 e clicar no + do Descritor (texto uma vez só).
 
 ## Plano
 <!-- plano completo: plans/revista-express-django.md -->
@@ -2753,6 +2753,7 @@ Ver `kanban.md` (skill `kanban`; S01–S18 e fases do F2 migrados para cards em 
 - K-068: modal ❶ do F2 com texto duplicado (template + campo). Plano aprovado: um clique, um campo; fechamento das tarefas no infográfico; títulos fixos (D-323). Branches `integ/f2-textos-cliques` e `feat/f2-textos-cliques`.
 - K-068: passos 1–6 implementados (commits f6fbde0..e94a35e); suíte 1175 OK; 8002 migrada (o painel dava 500 porque faltava a 0038).
 - K-068: revisão final (subagente): I-1, a 0038 duplicava o ❶ quando o campo tinha \r\n (causa: comparação sem normalizar; corrigido comparando só as palavras; infográfico 2 da 8002 restaurado pelo histórico); I-2, o título fixo dava para burlar pelo texto inteiro (corrigido no `TemplateForm.clean_texto`). Suíte 1178 OK. Card para Review; merge na `integ/f2-textos-cliques`.
+- K-068: "ok" do usuário; `integ/f2-textos-cliques` mesclada na `main` (`d6a9939`), sem push; 8000 migrada (0038), nenhum infográfico recebeu o diálogo na frente.
 ### 2026-12-03 14:00
 - K-067: lentidão de Painel, Projetos e Impresso medida (~2,6 s, 66 resolver por página) e planejada (D-322): memos + status carregado depois. Branches `integ/telas-rapidas` e `feat/telas-rapidas` na worktree `../revista-express-trabalho`.
 - K-067: cartão "Calculando…" com o visual do vazio (pedido do usuário, ui-ux-pro-max); casca 5 ms e fragmento ~1,5 s na 8002; E2E 18 OK na 8040 (criado o `imp-e2e` na stack E2E). Card para Review.
