@@ -372,6 +372,19 @@ class NovoTest(UiBase):
         self.assertRedirects(
             r, reverse("ui_templates_editar", args=[Template.objects.get(nome="Do esqueleto").pk]), fetch_redirect_response=False
         )
+        texto = versao_atual(Template.objects.get(nome="Do esqueleto").pk).texto
+        self.assertIn("## passo-descritor\nDescritor\n", texto)  # D-323: o esqueleto já nasce com o título fixo
+
+    def test_titulo_do_passo_no_texto_inteiro_sai_o_fixo(self):
+        # Revisão final da D-323: o POST do texto inteiro (sem as seções) também não muda o título do passo.
+        forjado = F2_NOVO.replace("## passo-tarefas\n", "## passo-tarefas\nForjado\n", 1)
+        forjado = re.sub(r"(## passo-tarefas\nForjado\n)[^\n]*\n", r"\1", forjado)
+        self.assertIn("## passo-tarefas\nForjado\n", forjado)
+        r = self.ped.post(self.novo, self.dados(fasciculo="F2", nome="Forjado", texto=forjado))
+        self.assertEqual(r.status_code, 302)
+        texto = versao_atual(Template.objects.get(nome="Forjado").pk).texto
+        self.assertIn("## passo-tarefas\nTarefas por nível de complexidade\n", texto)
+        self.assertNotIn("Forjado", texto)
 
     def test_secao_fora_do_fasciculo_da_erro_de_campo_e_nao_grava(self):
         antes = (Template.objects.count(), TemplateVersao.objects.count())

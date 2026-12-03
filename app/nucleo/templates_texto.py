@@ -141,6 +141,16 @@ def titulo_fixo(id_):
     return TITULOS_PASSO.get(id_.removeprefix("passo-")) if id_.startswith("passo-") else None
 
 
+def com_titulos_fixos(corpo):
+    """O texto com o título fixo em cada passo-* (D-323), o resto intacto. Passa no form do template (admin e tela
+    B, texto inteiro ou por seção): título enviado num passo não vale."""
+    def trocar(m):
+        fixo = titulo_fixo(m[2])
+        return f"{m[1]}{fixo}" if fixo else m[0]
+
+    return re.sub(r"^(## +(passo-\S+)[ \t]*\n)[^\n]*", trocar, corpo, flags=re.M)
+
+
 def secoes_para_form(corpo):
     """[{id, titulo, corpo}] na ordem do texto."""
     return [{"id": i, "titulo": t, "corpo": c} for i, (t, c) in texto.secoes(corpo).items()]

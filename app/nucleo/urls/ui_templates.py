@@ -201,7 +201,7 @@ def atividades_baixar(request, ano, cc, tipo):
 
 def esqueleto(fasciculo):
     """Texto inicial válido do fascículo: as seções fixas, cada uma com título e um corpo a trocar."""
-    return form_para_corpo([{"id": i, "titulo": rotulo(i), "corpo": "Escreva o texto desta seção."} for i in SECOES[fasciculo]])
+    return form_para_corpo([{"id": i, "titulo": titulo_fixo(i) or rotulo(i), "corpo": "Escreva o texto desta seção."} for i in SECOES[fasciculo]])
 
 
 @require_http_methods(["GET", "POST"])
