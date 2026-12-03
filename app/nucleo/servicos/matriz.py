@@ -136,7 +136,8 @@ def revistas_afetadas(*mecs):
 def impacto(*mecs):
     """[(revista, validada agora)] das revistas ativas afetadas: as validadas perdem o
     "Validado" com a edição, porque o hash muda (D-076, D-181)."""
-    # ponytail: um resolver por revista (~25 na Comunitária); cache se a página ficar lenta.
+    # ponytail: um resolver por revista (~25 na Comunitária), sem o resolver.lote(): a simulação muda descritores
+    # que o memo esconderia (D-322). Cache só por MEC não simulada, se o modal passar de ~3 s.
     revistas = _afetadas(mecs).select_related(
         "projeto__parceiro_ano__parceiro", "projeto__ano", "componente"
     ).order_by("projeto__parceiro_ano__parceiro__nome", "componente__codigo") if mecs else []

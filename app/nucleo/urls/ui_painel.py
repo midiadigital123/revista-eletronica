@@ -3,7 +3,8 @@
 Mesma regra do painel do admin (`urls/painel.py`: `filtrar`, `linha`, `COLUNAS`); só a casca muda.
 Login (vai ao login do admin) e `view_revista` (403), como o painel atual. Não grava nada: a
 validação em lote é a tela T24 (`ui_validar`).
-Pedido HTMX (troca de filtro) devolve só o corpo (`parciais/painel_corpo.html`).
+Pedido HTMX (troca de filtro) devolve só o corpo (`parciais/painel_corpo.html`). O GET normal devolve a casca com
+"Calculando…", que busca o corpo pelo HTMX ao abrir (D-322): resolver as revistas leva ~1,5 s.
 As linhas vêm agrupadas por projeto (um ativo por parceiro no ano), na ordem de `revistas_do_ano`
 (parceiro, componente); "N de M completas" conta o recorte antes do filtro de falta.
 """
@@ -14,7 +15,7 @@ from django.urls import path
 from django.utils.http import urlencode
 
 from nucleo.models import Ano
-from nucleo.ui_bloqueio import pagina_ou_parcial
+from nucleo.ui_bloqueio import e_htmx, pagina_ou_parcial
 from nucleo.urls.painel import COLUNAS, completa, filtrar
 from nucleo.urls.preview import protegida
 
@@ -36,6 +37,10 @@ def agrupar(linhas, todas):
 @protegida
 def painel(request, ano):
     ano = get_object_or_404(Ano, ano=ano)
+    if not e_htmx(request):  # D-322: a casca responde na hora; o corpo (cada revista resolvida) vem pelo HTMX
+        ctx = {"ano": ano, "anos": Ano.objects.order_by("-ano"), "secao": "painel", "adiado": True,
+               "pode_validar": request.user.has_perm("nucleo.validar_revista")}  # fmt: skip
+        return pagina_ou_parcial(request, "ui/painel/painel.html", "ui/parciais/painel_corpo.html", ctx)
     f = filtrar(ano, request.GET)
     recorte = f["recorte"]  # o que a falta preserva
     sem_falta = "?" + urlencode(recorte) if recorte else request.path

@@ -2,16 +2,15 @@
 
 ## Estado atual
 <!-- sobrescrever a cada atualização -->
-K-066 (D-321) na `feat/impacto-popover` (worktree `../revista-express-trabalho`, commit `41a0406`; mesclada na `integ/impacto-popover` em `8ec16b6` e, com o "ok" do usuário, na `main` com push): o intervalo mínimo em Configurações da matriz ficava em "Salvando…" para sempre quando a pessoa saía do campo clicando fora (ou com Esc) e a mudança tirava o Validado. O modal de impacto abria dentro do popover já fechado, invisível. Correção de uma linha em `campoAuto.pedirConfirmacao` (`autosave.js`): em popover fechado, o modal vai para o body. E2E novo em `mec.spec.ts` (saída por clique fora) falha sem a correção e passa com ela; `mec.spec.ts` 4 OK (2 pulados: Impresso sem usuário), suíte Django 1160 OK (9 pulados), régua OK. Rodado na stack `e2e-suite` (porta 8040, imagem reconstruída).
-Antes: K-065 (D-320) na `main` (sem push): `exportar_banco`, `limpar_banco`, `preencher_banco`.
-Funcionando: com o popover fechado antes da resposta, o modal "tira o Validado" aparece; Cancelar/Esc volta o valor e o status sai do "Salvando…".
-Conferido pelo usuário na 8002 (03/12 13:07, 2EF LP da Comunitária): clicando fora, o modal "tira o Validado de 1 revista(s)" aparece.
-Conferido pelo usuário também na 8000 (03/12), depois do merge na `main`.
-Quebrado/pendente: nada da K-066. A 8002 e a `e2e-suite` (8040) ficaram de pé. A 8002 (worktree) ficou de pé.
+K-067 (D-322) na `feat/telas-rapidas` (worktree `../revista-express-trabalho`, commit `5d8a565`), mesclada na `integ/telas-rapidas` com a suíte verde, a pedido do usuário; falta o "ok" para a `main`: Painel, Projetos e Impresso abrem na hora.
+Funcionando: a casca da página responde em ~5 ms (4–5 consultas; antes 2,6 s e ~1.260 consultas) com o cartão "Calculando a situação das revistas…" (centrado, cartão do vazio com esqueleto de 3 barras, `_componentes/carregando.html`); o HTMX traz a lista em ~1,5 s (memos `resolver.lote()` e `texto._renderizar`). Erro no fragmento: o cartão vira "Não foi possível calcular…" com a causa e "Recarregar a página" (sem toast repetido). Conferido no navegador na 8040 (1280 px e 390 px, carregando, erro 500 e lista). `test_lote.py` 5 OK; E2E painel/projeto/impresso/etapa-projeto 18 OK (4 pulados por dado da demonstração). Os 4 `ponytail:` do assunto agora citam o teto novo.
+Conferido pelo usuário na 8002 (03/12): "Tudo certo".
+Suíte Django 1165 OK (9 pulados); `makemigrations --check` limpo; `trail check`: 12 falsos positivos por palavras em comum, explicados no commit.
+Quebrado/pendente: nada da K-067; a `main` espera o "ok" do usuário.
 
 ## Próxima ação
 <!-- sobrescrever: UMA ação concreta -->
-Nada pendente da K-066. Escolher o próximo card (K-048 etapa 11, K-033 E2E da temporada ou K-031 fase 5 do F2).
+Dar o "ok" para mesclar a `integ/telas-rapidas` na `main` (depois, na 8000, conferir Painel, Projetos e Impresso).
 
 ## Plano
 <!-- plano completo: plans/revista-express-django.md -->
@@ -2618,6 +2617,15 @@ Ver `kanban.md` (skill `kanban`; S01–S18 e fases do F2 migrados para cards em 
 - **Arquivos afetados:** `app/nucleo/static/ui/componentes/autosave.js`, `app/e2e/tests/mec.spec.ts`
 - **Status:** ativa
 
+### D-322 — Painel, Projetos e Impresso: memos na requisição e status carregado depois (2026-12-03 14:00)
+- **Contexto:** o usuário reclamou que clicar em Painel, Projetos ou Impresso demora. Medido no banco real (8000, com rollback): ~2,6 s e ~1.260 consultas em cada, com só ~140 ms de SQL; Matrizes e Templates levam 10–20 ms. As três montam a revista inteira (`resolver`) para cada uma das 66 revistas ativas, só para o status da linha (hash do Validado, Impresso, pendências). O tempo vai em Python: descritores e tarefas relidos 66 vezes para só 18 combinações de etapas (~785 ms) e 1.632 renderizações de markdown dos mesmos textos (~470 ms). Protótipo das duas memos: 2,5 s → 1,5 s, mesmo resultado nas 66 linhas.
+- **Decisão (escolha do usuário):** (A) memo do markdown (`texto.renderizar`, função pura, `lru_cache`) e dos descritores por MEC dentro de um `resolver.lote()` usado só nas três listas; (B) o GET devolve a casca com "Calculando a situação das revistas…" e o HTMX (`hx-trigger="load"`) traz o fragmento com os status.
+- **Motivo:** nada fica velho (a memo dos descritores vive só na requisição; a do markdown não lê banco), e a página aparece na hora.
+- **Descartadas:** cache entre requisições pelo histórico — há gravações fora do simple-history (`update` da capa e da ordem, SQL direto em exclusão, abrir ano e foto), o "Validado ✓" ficaria velho; cache por versão com gatilho no banco — migração em ~25 tabelas e a 1ª visita depois de cada edição continua lenta; só as memos — a página ainda levaria ~1,5 s para aparecer.
+- **Correção (03/12, conferida no código a pedido do usuário):** a lista acima exagerou. Fora do histórico de verdade há só: as migrações de dados (`apps.get_model` não dispara o simple-history; ex.: 0035 textos do F2 de MT, 0036/0037 URL do template), `renumerar_etapas` (`models/cadastro.py:54`, `update(ordem=…)`) e o `limpar_banco`/`preencher_banco` (`portabilidade.py`, TRUNCATE e carga). Não contam: o `update` da capa em `ui_revista.py:388` é a simulação do impacto (desfeita); o SQL de `exclusao` e `foto` é só `SET LOCAL`/`SET TRANSACTION`; o `bloqueio` grava a tabela de bloqueio, que não entra na revista. O descarte continua valendo: as migrações de dados mudam a revista sem histórico.
+- **Arquivos afetados:** `app/nucleo/texto.py`, `app/nucleo/servicos/resolver.py`, `app/nucleo/urls/{painel,ui_painel,ui_projeto,ui_impresso}.py`, templates do painel, da lista de projetos e do impresso, testes das três telas
+- **Status:** ativa
+
 ## Perguntas em aberto
 - [x] (respondida em 30/11: ficam só na linha de comando) (30/11, D-320) `exportar_banco`, `limpar_banco` e `preencher_banco` sem controle na tela B (regra D-189/D-210). A exceção à D-189/D-210 está aprovada pelo usuário.
 - [x] (respondida em 30/11: o parágrafo do 3º ano está correto) (30/11, D-317) O "Agora é com você" de MT Outras Etapas veio igual ao do Alfa: cita "estudantes do 3º ano" e "Referencial Curricular da Rede" (o texto antigo dizia "referencial curricular do estado"). Confirmar que é isso mesmo — depende de: Pedagógica
@@ -2734,6 +2742,10 @@ Ver `kanban.md` (skill `kanban`; S01–S18 e fases do F2 migrados para cards em 
 - [ ] (18/11, D-273) Unificar os dois jeitos de "voltar" (link simples em 13 telas × trilha em `<nav>` em 2, a mais acessível)? Muda o visual das 13 — depende de: Otavio
 
 ## Sessões
+### 2026-12-03 14:00
+- K-067: lentidão de Painel, Projetos e Impresso medida (~2,6 s, 66 resolver por página) e planejada (D-322): memos + status carregado depois. Branches `integ/telas-rapidas` e `feat/telas-rapidas` na worktree `../revista-express-trabalho`.
+- K-067: cartão "Calculando…" com o visual do vazio (pedido do usuário, ui-ux-pro-max); casca 5 ms e fragmento ~1,5 s na 8002; E2E 18 OK na 8040 (criado o `imp-e2e` na stack E2E). Card para Review.
+- K-067: usuário conferiu na 8002; suíte 1165 OK; commit `5d8a565` e merge na `integ/telas-rapidas`.
 ### 2026-12-03 13:00
 - K-066: "Salvando…" eterno no intervalo mínimo da 2EF. Causa pelo log (`200 1173` = resposta de impacto) e pelo código: modal de impacto dentro do popover fechado (D-321). Correção em `autosave.js`, E2E novo (vermelho sem a correção, verde com ela), suíte 1160 OK. Usuário conferiu na 8002.
 ### 2026-11-30 18:00

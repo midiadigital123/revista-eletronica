@@ -16,6 +16,30 @@
   };
   window.uiToast = toast;
 
+  // Carregamento adiado (_componentes/carregando.html, D-322): o cartão não fica girando para sempre. Erro vira o
+  // cartão do vazio com a causa e a ação (recarregar), como manda o estado vazio do design system.
+  const naoCarregou = (e) => {
+    const cartao = e.detail.elt?.closest?.("[data-carregando]");
+    if (!cartao) return;
+    e.stopImmediatePropagation(); // o cartão já diz a causa e a ação: sem o toast global repetindo
+    const falhaDeRede = e.type === "htmx:sendError";
+    cartao.removeAttribute("aria-busy");
+    cartao.removeAttribute("hx-get");
+    cartao.classList.add("carregando-erro");
+    cartao.setAttribute("role", "alert");
+    cartao.querySelector(".girando")?.remove();
+    cartao.querySelector(".carregando-linhas")?.remove();
+    cartao.querySelector("h2").textContent = "Não foi possível calcular a situação das revistas";
+    cartao.querySelector("p").textContent = falhaDeRede
+      ? "Sem conexão com o servidor. Confira a rede e recarregue a página."
+      : `O servidor respondeu ${e.detail.xhr.status}. Recarregue a página; se continuar, avise a equipe do sistema.`;
+    const botao = Object.assign(document.createElement("button"), { type: "button", className: "btn btn-outline", textContent: "Recarregar a página" });
+    botao.addEventListener("click", () => location.reload());
+    cartao.append(botao);
+  };
+  document.addEventListener("htmx:responseError", naoCarregou);
+  document.addEventListener("htmx:sendError", naoCarregou);
+
   // HTMX não troca o alvo em 4xx/5xx: avisa causa + correção.
   document.addEventListener("htmx:responseError", (e) => {
     const s = e.detail.xhr.status;

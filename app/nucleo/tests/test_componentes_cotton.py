@@ -55,7 +55,7 @@ EXCECOES: dict[tuple[str, str], str] = {
     ("parciais/revista_secao_estado.html", 'class="btn'): "hx-vals com aspas simples e JSON dentro",
     ("parciais/revista_situacao.html", 'class="btn'): "abre o botão com ou sem disabled conforme o ramo do if",
     ("parciais/validar_cartao.html", 'class="btn'): "atributos do HTMX em várias linhas",
-    ("projeto/lista.html", 'class="btn'): "disabled e title condicionais no botão",
+    ("parciais/projeto_lista_corpo.html", 'class="btn'): "disabled e title condicionais no botão",
     ("senha_definir.html", 'class="btn'): "<input type=submit> da tela de senha",
     ("_componentes/girando.html", "<svg"): "o spinner tem classe e id condicional; já é um include",
     ("_componentes/ordem.html", "<svg"): "a alça de arrastar é preenchida (fill), não de traço",

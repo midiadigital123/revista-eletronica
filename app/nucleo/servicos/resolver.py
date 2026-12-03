@@ -46,6 +46,8 @@ que tem aquele padrão. `pdNN` vazio no projeto vale `CorPadrao.nome` do ano (D-
 nome do ano muda o hash só das revistas que não sobrescrevem.
 """
 
+import contextlib
+import contextvars
 import hashlib
 import json
 from pathlib import PurePosixPath
@@ -145,6 +147,39 @@ def rotulo_do_padrao(k, valores):
     return f"{{{{{nome}}}}}" if valor is None or not str(valor).strip() else str(valor)
 
 
+_LOTE = contextvars.ContextVar("resolver_lote", default=None)
+
+
+@contextlib.contextmanager
+def lote():
+    """Várias revistas resolvidas na mesma requisição (listas do Painel, Projetos e Impresso, D-322): os
+    descritores de cada MEC são lidos uma vez e servem a todas. Vale só dentro do bloco: nada sobrevive
+    à requisição, então nenhuma edição fica de fora. Só para leitura: dentro do bloco, a simulação do
+    "Validado" (`perdem_validado`) e qualquer gravação não veriam os descritores mudados."""
+    token = _LOTE.set({})
+    try:
+        yield
+    finally:
+        _LOTE.reset(token)
+
+
+def _descritores(mecs):
+    """{mec_id: [Descritor com tarefa_set]}, na ordem do editor. Dentro de `lote()`, só as MECs ainda não lidas."""
+    memo = _LOTE.get()
+    faltam = [m.pk for m in mecs if memo is None or m.pk not in memo]
+    lidos = {pk: [] for pk in faltam}
+    for d in (
+        Descritor.objects.filter(matriz_etapa_cc__in=faltam)  # lista vazia: sem SELECT
+        .prefetch_related(Prefetch("tarefa_set", queryset=Tarefa.objects.order_by("ordem", "pk")))
+        .order_by("ordem", "codigo")
+    ):
+        lidos[d.matriz_etapa_cc_id].append(d)
+    if memo is None:
+        return lidos
+    memo.update(lidos)
+    return {m.pk: memo[m.pk] for m in mecs}
+
+
 def _f1_escalas(revista, projeto, variaveis):
     pa = projeto.parceiro_ano
     cortes = list(
@@ -161,13 +196,7 @@ def _f1_escalas(revista, projeto, variaveis):
         p.etapa_id: p.passo
         for p in ProjetoPasso.objects.filter(projeto=projeto, componente_id=revista.componente_id)
     }
-    descritores = {}
-    for d in (
-        Descritor.objects.filter(matriz_etapa_cc__in=list(mecs.values()))  # lista vazia: sem SELECT
-        .prefetch_related(Prefetch("tarefa_set", queryset=Tarefa.objects.order_by("ordem", "pk")))
-        .order_by("ordem", "codigo")
-    ):
-        descritores.setdefault(d.matriz_etapa_cc_id, []).append(d)
+    descritores = _descritores(mecs.values())
 
     etapas, dados, lacunas = [], {}, []
     for corte in cortes:

@@ -1,0 +1,12 @@
+{% comment %}
+Carregamento adiado (D-322): a casca da página (Painel, Projetos, Impresso) responde na hora com este cartão, e o HTMX
+busca a parte cara (a situação de cada revista) assim que a página abre. Mesmo cartão do estado vazio (`.vazio`),
+centrado, com o espaço da lista reservado. Erro: `static/ui/ui.js` troca o conteúdo pela causa e por "Recarregar a página".
+Uso: {% include "ui/_componentes/carregando.html" with url=... alvo="#id" %}; sem `alvo`, o fragmento entra no lugar do cartão.
+Sem <div> aninhado: o ClienteNavegador dos testes acha o cartão até o primeiro </div>.
+{% endcomment %}<div class="vazio carregando" data-carregando role="status" aria-busy="true" hx-get="{{ url }}" hx-trigger="load"{% if alvo %} hx-target="{{ alvo }}"{% else %} hx-swap="outerHTML"{% endif %}>
+  {% include "ui/_componentes/girando.html" %}
+  <h2>Calculando a situação das revistas…</h2>
+  <p>Cada revista é montada para conferir o Validado, o impresso e as pendências. Leva poucos segundos.</p>
+  <span class="carregando-linhas" aria-hidden="true"><span></span><span></span><span></span></span>
+</div>

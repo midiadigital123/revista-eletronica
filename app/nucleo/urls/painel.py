@@ -62,7 +62,8 @@ def link(codigo, revista):
 
 def ultima_impressa(revista):
     # ponytail: carrega o JSON inteiro da foto; comparar por hash pede uma coluna hash_impresso
-    # (o `hash` da foto inclui o imagem_sha256 dos itens e o capa_sha256, D-118, D-237) = migração. Fazer se o painel ficar lento.
+    # (o `hash` da foto inclui o imagem_sha256 dos itens e o capa_sha256, D-118, D-237) = migração. Fazer se o fragmento
+    # do painel passar de ~3 s (~1,5 s com 66 revistas, D-322).
     return FotoRevista.objects.filter(revista=revista, motivo=Motivo.IMPRESSO).order_by("-criada_em", "-pk").first()
 
 
@@ -136,7 +137,8 @@ def filtrar(ano, params):
         if escolhido is not None:
             recorte[nome] = escolhido.pk
             revistas = revistas.filter(**{campo: escolhido})
-    todas = [linha(r) for r in revistas]
+    with resolver.lote():  # D-322: os descritores de cada MEC são lidos uma vez para todas as revistas
+        todas = [linha(r) for r in revistas]
     situacao = params.get("situacao") if params.get("situacao") in SITUACOES else None
     if situacao:
         recorte["situacao"] = situacao
