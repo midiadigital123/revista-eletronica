@@ -8,12 +8,8 @@
 ## Doing
 
 ## Review
-- **K-067** Painel, Projetos e Impresso rápidos: memos no resolver e status carregado depois (`feat/telas-rapidas` → `integ/telas-rapidas`, worktree `../revista-express-trabalho`) · D-322 · casca 5 ms, lista ~1,5 s (antes 2,6 s); suíte e E2E verdes; conferido pelo usuário na 8002 (03/12); suíte 1165 OK; commit `5d8a565`, mesclada na `integ/telas-rapidas`; aguarda o "ok" para a `main`
-  - [x] memos (markdown e descritores por MEC) + teste de igualdade
-  - [x] Painel: casca + fragmento
-  - [x] Projetos e Impresso: casca + fragmento
-  - [x] suíte Django, E2E e medição final
 ## Done
+- **K-067** Painel, Projetos e Impresso rápidos: memos no resolver e status carregado depois (`feat/telas-rapidas` → `integ/telas-rapidas`, worktree `../revista-express-trabalho`) · D-322 · casca 5 ms, lista ~1,5 s (antes 2,6 s); suíte e E2E verdes; conferido pelo usuário na 8002 (03/12); suíte 1165 OK; commit `5d8a565`, mesclada na `integ/telas-rapidas`; mesclada na `main` com o "ok" do usuário, sem push · 2026-12-03
 - **K-066** Intervalo mínimo preso em "Salvando…": modal de impacto invisível no popover fechado (`feat/impacto-popover` → `integ/impacto-popover`, worktree `../revista-express-trabalho`) · D-321 · conferido pelo usuário na 8002 (modal aparece ao clicar fora) · commit `41a0406`; na `integ` em `8ec16b6` ; mesclada na `main` com o "ok" do usuário; conferido na 8000; com push · 2026-12-03
 - **K-065** Portar dados entre máquinas: `exportar_banco`, `limpar_banco`, `preencher_banco` (.zip ou `--seeds`), sem tocar nos usuários (`feat/portar-banco` → `integ/portar-banco`, worktree `../revista-express-trabalho`) · D-320 · suíte 1160 OK; commit `e8b8007`; conferido com os dados reais da 8002 (48 tabelas idênticas); mesclada na `main` com o "ok" do usuário, sem push · 2026-11-30
 - **K-064** F2: URL do template do infográfico de MT no lugar do `#pendente` (`feat/f2-url-template-mt`, worktree `../revista-express-trabalho`) · D-319 · migração 0037 e seed de MT; suíte 1152 OK; commit `902b42b`; na `main` com push; 8000 migrado e conferido (0 `#pendente`) · 2026-11-30
