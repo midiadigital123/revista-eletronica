@@ -76,6 +76,25 @@ test("MEC: Configurações salva o intervalo sozinho; Novo descritor na lista; e
   await page.keyboard.press("Escape");
   await expect(campo).toBeHidden();
 
+  // Saída por clique fora (D-321): o popover fecha antes da resposta e o modal aparece mesmo assim (antes
+  // ficava invisível dentro do popover fechado, com o status preso em "Salvando…").
+  await config.click();
+  await page.route("**/intervalo/", async (r) => {
+    await expect(campo).toBeHidden(); // a resposta só chega depois de o popover fechar
+    await r.fulfill({ json: { ok: false, impacto: { titulo: "Salvar", perdem: ["E2E Revista"], afetadas: 1, html } } });
+  });
+  await campo.fill("99");
+  await page.locator("h1").first().click();
+  await expect(modal).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(modal).toHaveCount(0);
+  await expect(page.locator('[data-status-salvo][data-estado="salvando"]')).toHaveCount(0);
+  await page.unroute("**/intervalo/");
+  await config.click();
+  await expect(campo).toHaveValue(original);
+  await page.keyboard.press("Escape");
+  await expect(campo).toBeHidden();
+
   // "+ Novo descritor": botão outline no topo da lista, abre o diálogo.
   const lista = page.getByRole("navigation", { name: /^Descritores de/ });
   await lista.getByRole("button", { name: "Novo descritor" }).click();
