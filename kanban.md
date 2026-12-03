@@ -9,6 +9,7 @@
 
 ## Review
 ## Done
+- **K-066** Intervalo mínimo preso em "Salvando…": modal de impacto invisível no popover fechado (`feat/impacto-popover` → `integ/impacto-popover`, worktree `../revista-express-trabalho`) · D-321 · conferido pelo usuário na 8002 (modal aparece ao clicar fora) · commit `41a0406`; na `integ` em `8ec16b6` ; mesclada na `main` com o "ok" do usuário, sem push · 2026-12-03
 - **K-065** Portar dados entre máquinas: `exportar_banco`, `limpar_banco`, `preencher_banco` (.zip ou `--seeds`), sem tocar nos usuários (`feat/portar-banco` → `integ/portar-banco`, worktree `../revista-express-trabalho`) · D-320 · suíte 1160 OK; commit `e8b8007`; conferido com os dados reais da 8002 (48 tabelas idênticas); mesclada na `main` com o "ok" do usuário, sem push · 2026-11-30
 - **K-064** F2: URL do template do infográfico de MT no lugar do `#pendente` (`feat/f2-url-template-mt`, worktree `../revista-express-trabalho`) · D-319 · migração 0037 e seed de MT; suíte 1152 OK; commit `902b42b`; na `main` com push; 8000 migrado e conferido (0 `#pendente`) · 2026-11-30
 - **K-063** F2: URL do template do infográfico de LP no lugar do `#pendente` (`feat/f2-url-template-lp`, worktree `../revista-express-trabalho`) · D-318 · migração 0036 (só onde ainda pendente) e seed de LP; suíte 1147 OK; commit `d191f4b`; na `main` com push; 8000 migrado (0036); MT passou na K-064 · 2026-11-30
