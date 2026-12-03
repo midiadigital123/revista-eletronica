@@ -561,3 +561,78 @@ class Migracao0034Test(TestCase):
         )
         self.assertEqual(list(RevistaSecao.objects.filter(revista_fasciculo=rf1).values_list("secao", flat=True)),
                          ["fechamento"])  # fmt: skip
+
+
+class Migracao0038Test(TestCase):
+    """D-323: um clique, um campo. Os diálogos e o fechamento das tarefas saem do template e vão para o infográfico;
+    os passo-* ficam com o título fixo. Importa a função da migração."""
+
+    ANTES = (
+        "<!-- revisar -->\n## abertura\nA\n\nOlá.\n\n## passo-descritor\nDescritor antigo\n\nBalão.\n\n"
+        "## dlg-descritor\nDescritor\n\nGenérico.\n\n## dlg-tarefas\nTarefas\n\nAqui, os itens.\n\n"
+        "## tarefas-fechamento-alfa\nFechamento das tarefas\n\nDo Alfa.\n\n"
+        "## tarefas-fechamento-outras\nFechamento das tarefas\n\nDas outras.\n\n"
+        "## fechamento-outras\nAgora é com você\n\nFim.\n"
+    )
+
+    def setUp(self):
+        self.mod = importlib.import_module("nucleo.migrations.0038_infografico_textos_tarefas")
+        Mundo.montar(self)
+        self.tpl = self.templates["LP", "F2"]
+        self.v = TemplateVersao.objects.create(template=self.tpl, numero=2, texto=self.ANTES)
+        self.rf = RevistaFasciculo.objects.get(revista=self.go["LP"], fasciculo="F2")
+        self.inf = RevistaInfografico.objects.get(revista=self.go["LP"], tipo="outras")
+
+    def migrar(self):
+        self.mod.frente(apps, None)
+
+    def test_template_perde_as_4_secoes_e_ganha_os_titulos_fixos(self):
+        self.migrar()
+        self.migrar()  # idempotente
+        v = versao_atual(self.tpl.pk)
+        self.assertEqual(v.numero, 3)
+        self.assertEqual(
+            v.texto,
+            "<!-- revisar -->\n## abertura\nA\n\nOlá.\n\n## passo-descritor\nDescritor\n\nBalão.\n\n"
+            "## fechamento-outras\nAgora é com você\n\nFim.\n",
+        )
+        self.assertEqual(TemplateVersao.objects.get(pk=self.v.pk).texto, self.ANTES)  # a anterior fica
+
+    def test_campo_sem_o_dialogo_recebe_o_dialogo_antes(self):
+        RevistaInfografico.objects.filter(pk=self.inf.pk).update(texto_descritor="Específico.")
+        self.migrar()
+        self.inf.refresh_from_db()
+        self.assertEqual(self.inf.texto_descritor, "Genérico.\n\nEspecífico.")
+
+    def test_campo_que_ja_comeca_com_o_dialogo_fica(self):
+        RevistaInfografico.objects.filter(pk=self.inf.pk).update(texto_descritor="Genérico.\n\nEspecífico.")
+        self.migrar()
+        self.inf.refresh_from_db()
+        self.assertEqual(self.inf.texto_descritor, "Genérico.\n\nEspecífico.")
+
+    def test_campo_vazio_recebe_so_o_dialogo(self):
+        RevistaInfografico.objects.filter(pk=self.inf.pk).update(texto_descritor="")
+        self.migrar()
+        self.inf.refresh_from_db()
+        self.assertEqual(self.inf.texto_descritor, "Genérico.")
+
+    def test_tarefas_e_fechamento_do_tipo_vao_para_o_infografico(self):
+        self.migrar()
+        self.inf.refresh_from_db()
+        self.assertEqual((self.inf.texto_tarefas, self.inf.texto_fechamento_tarefas), ("Aqui, os itens.", "Das outras."))
+
+    def test_copia_da_revista_vale_e_e_apagada(self):
+        for secao, corpo in (("dlg-tarefas", "Itens desta revista."), ("abertura", "Minha abertura.")):
+            RevistaSecao.objects.create(
+                revista_fasciculo=self.rf, template=self.tpl, secao=secao, texto=corpo, template_versao=self.v
+            )
+        self.migrar()
+        self.inf.refresh_from_db()
+        self.assertEqual(self.inf.texto_tarefas, "Itens desta revista.")
+        self.assertEqual(list(RevistaSecao.objects.filter(revista_fasciculo=self.rf).values_list("secao", flat=True)), ["abertura"])
+
+    def test_campo_ja_preenchido_fica(self):
+        RevistaInfografico.objects.filter(pk=self.inf.pk).update(texto_tarefas="Já escrito")
+        self.migrar()
+        self.inf.refresh_from_db()
+        self.assertEqual(self.inf.texto_tarefas, "Já escrito")

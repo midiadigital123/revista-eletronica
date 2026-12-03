@@ -102,6 +102,14 @@ class TipoInfografico(models.TextChoices):  # D-230
 
 PASSOS_DESLIGAVEIS = ("habilidades", "progressao", "tarefas")  # D-227: abertura e descritor são fixos
 PASSOS = ("descritor", *PASSOS_DESLIGAVEIS)  # ordem do tour; descritor sempre ligado
+# Títulos dos passos (D-323): uma fonte só para o balão do tour, o modal do +, a ficha e o impresso. O desenho
+# (`templates/revista/f2.svg`) escreve os mesmos em caixa alta.
+TITULOS_PASSO = {
+    "descritor": "Descritor",
+    "habilidades": "Descrição das habilidades na BNCC",
+    "progressao": "Progressão da habilidade na BNCC",
+    "tarefas": "Tarefas por nível de complexidade",
+}
 # D-305: componentes cujo bloco "Tarefas por nível de complexidade" é por nível (barrinhas 1 a 4 e texto da
 # habilidade), não por descritor e etapa.
 TAREFAS_POR_NIVEL = frozenset({"MT"})
@@ -142,10 +150,13 @@ class RevistaInfografico(models.Model):
     arquivado_em = models.DateTimeField(null=True, blank=True)
     passos_desligados = ArrayField(models.TextField(), default=list, blank=True)
     habilidade = models.TextField(blank=True, default="")  # habilidade destacada (redação canônica)
-    # Textos dos cliques: ❶ descritor, ❷ habilidades, ❸ progressão (ordem do tour, PASSOS).
+    # Texto do + de cada passo, na ordem do tour (PASSOS): um modal, um campo (D-323).
     texto_descritor = models.TextField(blank=True, default="")
     texto_progressao = models.TextField(blank=True, default="")
     texto_habilidades = models.TextField(blank=True, default="")
+    texto_tarefas = models.TextField(blank=True, default="")
+    # Texto da página depois dos itens: comenta os itens desta revista (D-323, antes seção do template, D-306).
+    texto_fechamento_tarefas = models.TextField(blank=True, default="")
     history = HistoricalRecords()
 
     class Meta:
