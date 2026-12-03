@@ -8,7 +8,9 @@ aparece; as outras ficam hidden no form).{% endcomment %}
   </header>
   <input type="hidden" name="secao-{{ n }}-id" value="{{ s.id }}" data-campo="id">
   <c-campo rotulo="Título" para="titulo-{{ s.id }}">
-    <c-input id="titulo-{{ s.id }}" name="secao-{{ n }}-titulo" data-campo="titulo" value="{{ s.titulo }}" maxlength="300" autocomplete="off" aria-describedby="erros-{{ s.id }}" :erros="s.erro_titulo" :editavel="pode_gravar" trava="readonly" />
+    {% if s.titulo_fixo %}<c-input id="titulo-{{ s.id }}" name="secao-{{ n }}-titulo" data-campo="titulo" value="{{ s.titulo }}" aria-describedby="titulo-{{ s.id }}-ajuda" editavel="" trava="readonly" />
+    <p class="ajuda" id="titulo-{{ s.id }}-ajuda">Título fixo do infográfico: o mesmo do desenho, do balão e do modal.</p>
+    {% else %}<c-input id="titulo-{{ s.id }}" name="secao-{{ n }}-titulo" data-campo="titulo" value="{{ s.titulo }}" maxlength="300" autocomplete="off" aria-describedby="erros-{{ s.id }}" :erros="s.erro_titulo" :editavel="pode_gravar" trava="readonly" />{% endif %}
   </c-campo>
   <div class="campo">
     <div class="tpl-barra">

@@ -21,12 +21,12 @@ SEED = settings.BASE_DIR / "templates_seed" / "2026"
 
 class SecoesF2Test(SimpleTestCase):
     def test_rotulos_do_f2(self):
-        self.assertEqual(rotulo("passo-tarefas"), "Passo: tarefas")
-        self.assertEqual(rotulo("passo-descritor"), "Passo: descritor")
-        self.assertEqual(rotulo("dlg-descritor"), "Diálogo do descritor")
-        self.assertEqual(rotulo("dlg-tarefas"), "Diálogo das tarefas")
-        self.assertEqual(rotulo("tarefas-fechamento-alfa"), "Fechamento das tarefas (Alfa)")
+        self.assertEqual(rotulo("passo-tarefas"), "Balão do tour: 4 Tarefas")
+        self.assertEqual(rotulo("passo-descritor"), "Balão do tour: 1 Descritor")
+        self.assertEqual(rotulo("fechamento-alfa"), "Agora é com você (Alfa)")
         self.assertEqual(rotulo("fechamento"), "Fechamento")
+        self.assertEqual(texto.SECOES_F2, ("abertura", "passo-descritor", "passo-habilidades", "passo-progressao",
+                                           "passo-tarefas", "fechamento-alfa", "fechamento-outras"))
 
 
 class ImpactoTest(TestCase):
@@ -66,8 +66,9 @@ class Migracao0023Test(TestCase):
             self.assertEqual(list(texto.secoes(versoes[1].texto)), list(self.mod.SECOES_F2))  # as 9 da época
             m31 = importlib.import_module("nucleo.migrations.0031_tarefas_fechamento_por_tipo")
             m34 = importlib.import_module("nucleo.migrations.0034_fechamento_por_tipo")
-            depois = m34.por_tipo(m31.por_tipo(versoes[1].texto, cc == "LP"), cc == "MT")
-            texto.validar(depois, "F2")  # válido depois da 0031 e da 0034 (D-306, D-312)
+            m38 = importlib.import_module("nucleo.migrations.0038_infografico_textos_tarefas")
+            depois = m38.sem_dialogos(m34.por_tipo(m31.por_tipo(versoes[1].texto, cc == "LP"), cc == "MT"))
+            texto.validar(depois, "F2")  # válido depois da 0031, da 0034 e da 0038 (D-306, D-312, D-323)
         self.assertEqual(TemplateVersao.objects.get(template=self.tpl, numero=1).texto, F2_LP)
 
     def test_f1_e_outro_componente_ficam(self):
@@ -114,11 +115,13 @@ class Migracao0023Test(TestCase):
         m31 = importlib.import_module("nucleo.migrations.0031_tarefas_fechamento_por_tipo")
         m34 = importlib.import_module("nucleo.migrations.0034_fechamento_por_tipo")
         m36 = importlib.import_module("nucleo.migrations.0036_url_template_lp")
+        m38 = importlib.import_module("nucleo.migrations.0038_infografico_textos_tarefas")
         frio = m34.por_tipo(m31.por_tipo(self.mod.TEXTO_F2.replace(m25.RETIRAR, ""), lp=True), mt=False)
         self.assertEqual(
             # a 0025 tirou um parágrafo do seed; a 0031 dividiu o tarefas-fechamento e trouxe os textos de 27/11;
-            # a 0034 dividiu o fechamento (no LP, as duas iguais); a 0036 pôs a URL do template no lugar do #pendente
-            frio.replace(m36.ANTIGO, m36.NOVO), seed,
+            # a 0034 dividiu o fechamento (no LP, as duas iguais); a 0036 pôs a URL do template no lugar do #pendente;
+            # a 0038 tirou os diálogos e o fechamento das tarefas e fixou os títulos dos passos (D-323)
+            m38.sem_dialogos(frio.replace(m36.ANTIGO, m36.NOVO)), seed,
             "A migração 0023 é histórica: não a altere. Se o seed do F2 mudou de propósito, ajuste este teste.",
         )
 
@@ -487,14 +490,13 @@ class Migracao0035Test(TestCase):
         self.assertEqual(copias, {"fechamento-outras": self.mod.FECHAMENTO_NOVO, "tarefas-fechamento-outras": "Meu.",
                                   "abertura": "Meu."})  # fmt: skip
 
-    def test_seed_e_a_regra_de_secao_opcional(self):
+    def test_seed_de_mt(self):
         seed = AVISO.sub("", (SEED / "f2-mt.hbs").read_text(encoding="utf-8-sig"))
         s = texto.secoes(seed)
         m37 = importlib.import_module("nucleo.migrations.0037_url_template_mt")  # a 0037 pôs a URL de MT no link
         self.assertEqual(s["fechamento-outras"][1], self.mod.FECHAMENTO_NOVO.replace(m37.ANTIGO, m37.NOVO))
-        self.assertEqual(s["tarefas-fechamento-alfa"], ("Fechamento das tarefas", ""))
-        self.assertEqual(s["tarefas-fechamento-outras"], ("Fechamento das tarefas", ""))
-        texto.validar(seed, "F2")  # D-317: as duas seções opcionais passam vazias
+        self.assertNotIn("tarefas-fechamento-alfa", s)  # D-323: o fechamento das tarefas é campo do infográfico
+        texto.validar(seed, "F2")
         sem_abertura = re.sub(r"(## abertura\n[^\n]*\n)\n.*?(?=^## )", r"\1\n", seed, count=1, flags=re.S | re.M)
         with self.assertRaisesMessage(ValidationError, "Seção abertura: corpo vazio."):
             texto.validar(sem_abertura, "F2")  # as demais seções continuam obrigatórias
@@ -561,3 +563,96 @@ class Migracao0034Test(TestCase):
         )
         self.assertEqual(list(RevistaSecao.objects.filter(revista_fasciculo=rf1).values_list("secao", flat=True)),
                          ["fechamento"])  # fmt: skip
+
+
+class Migracao0038Test(TestCase):
+    """D-323: um clique, um campo. Os diálogos e o fechamento das tarefas saem do template e vão para o infográfico;
+    os passo-* ficam com o título fixo. Importa a função da migração."""
+
+    ANTES = (
+        "<!-- revisar -->\n## abertura\nA\n\nOlá.\n\n## passo-descritor\nDescritor antigo\n\nBalão.\n\n"
+        "## dlg-descritor\nDescritor\n\nGenérico.\n\n## dlg-tarefas\nTarefas\n\nAqui, os itens.\n\n"
+        "## tarefas-fechamento-alfa\nFechamento das tarefas\n\nDo Alfa.\n\n"
+        "## tarefas-fechamento-outras\nFechamento das tarefas\n\nDas outras.\n\n"
+        "## fechamento-outras\nAgora é com você\n\nFim.\n"
+    )
+
+    def setUp(self):
+        self.mod = importlib.import_module("nucleo.migrations.0038_infografico_textos_tarefas")
+        Mundo.montar(self)
+        self.tpl = self.templates["LP", "F2"]
+        self.v = TemplateVersao.objects.create(template=self.tpl, numero=2, texto=self.ANTES)
+        self.rf = RevistaFasciculo.objects.get(revista=self.go["LP"], fasciculo="F2")
+        self.inf = RevistaInfografico.objects.get(revista=self.go["LP"], tipo="outras")
+
+    def migrar(self):
+        self.mod.frente(apps, None)
+
+    def test_template_perde_as_4_secoes_e_ganha_os_titulos_fixos(self):
+        self.migrar()
+        self.migrar()  # idempotente
+        v = versao_atual(self.tpl.pk)
+        self.assertEqual(v.numero, 3)
+        self.assertEqual(
+            v.texto,
+            "<!-- revisar -->\n## abertura\nA\n\nOlá.\n\n## passo-descritor\nDescritor\n\nBalão.\n\n"
+            "## fechamento-outras\nAgora é com você\n\nFim.\n",
+        )
+        self.assertEqual(TemplateVersao.objects.get(pk=self.v.pk).texto, self.ANTES)  # a anterior fica
+
+    def test_campo_sem_o_dialogo_recebe_o_dialogo_antes(self):
+        RevistaInfografico.objects.filter(pk=self.inf.pk).update(texto_descritor="Específico.")
+        self.migrar()
+        self.inf.refresh_from_db()
+        self.assertEqual(self.inf.texto_descritor, "Genérico.\n\nEspecífico.")
+
+    def test_campo_que_ja_comeca_com_o_dialogo_fica(self):
+        RevistaInfografico.objects.filter(pk=self.inf.pk).update(texto_descritor="Genérico.\n\nEspecífico.")
+        self.migrar()
+        self.inf.refresh_from_db()
+        self.assertEqual(self.inf.texto_descritor, "Genérico.\n\nEspecífico.")
+
+    def test_campo_com_crlf_que_ja_comeca_com_o_dialogo_fica(self):
+        # A ficha grava \r\n; o template sai normalizado. Sem normalizar os dois lados, o ❶ duplicava (revisão final).
+        TemplateVersao.objects.create(
+            template=self.tpl, numero=3, texto=self.ANTES.replace("Genérico.", "Genérico.\n\nSegundo.")
+        )
+        campo = "Genérico.\r\n\r\nSegundo.\r\n\r\nEspecífico."
+        RevistaInfografico.objects.filter(pk=self.inf.pk).update(texto_descritor=campo)
+        self.migrar()
+        self.inf.refresh_from_db()
+        self.assertEqual(self.inf.texto_descritor, campo)
+
+    def test_campo_com_espacos_diferentes_do_template_fica(self):
+        campo = "Genérico. \n\n\nEspecífico."  # o template diz "Genérico."; espaço sobrando não é texto novo
+        RevistaInfografico.objects.filter(pk=self.inf.pk).update(texto_descritor=campo)
+        self.migrar()
+        self.inf.refresh_from_db()
+        self.assertEqual(self.inf.texto_descritor, campo)
+
+    def test_campo_vazio_recebe_so_o_dialogo(self):
+        RevistaInfografico.objects.filter(pk=self.inf.pk).update(texto_descritor="")
+        self.migrar()
+        self.inf.refresh_from_db()
+        self.assertEqual(self.inf.texto_descritor, "Genérico.")
+
+    def test_tarefas_e_fechamento_do_tipo_vao_para_o_infografico(self):
+        self.migrar()
+        self.inf.refresh_from_db()
+        self.assertEqual((self.inf.texto_tarefas, self.inf.texto_fechamento_tarefas), ("Aqui, os itens.", "Das outras."))
+
+    def test_copia_da_revista_vale_e_e_apagada(self):
+        for secao, corpo in (("dlg-tarefas", "Itens desta revista."), ("abertura", "Minha abertura.")):
+            RevistaSecao.objects.create(
+                revista_fasciculo=self.rf, template=self.tpl, secao=secao, texto=corpo, template_versao=self.v
+            )
+        self.migrar()
+        self.inf.refresh_from_db()
+        self.assertEqual(self.inf.texto_tarefas, "Itens desta revista.")
+        self.assertEqual(list(RevistaSecao.objects.filter(revista_fasciculo=self.rf).values_list("secao", flat=True)), ["abertura"])
+
+    def test_campo_ja_preenchido_fica(self):
+        RevistaInfografico.objects.filter(pk=self.inf.pk).update(texto_tarefas="Já escrito")
+        self.migrar()
+        self.inf.refresh_from_db()
+        self.assertEqual(self.inf.texto_tarefas, "Já escrito")

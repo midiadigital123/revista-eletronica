@@ -332,8 +332,9 @@ def _infograficos(revista, renderizado):
             "habilidade": inf.habilidade,
             "textos": {  # texto de passo desligado é invisível: não renderiza, não conta variável
                 "descritor": renderizado(inf.texto_descritor),
-                **{p: "" if p in inf.passos_desligados else renderizado(getattr(inf, f"texto_{p}"))
-                   for p in ("progressao", "habilidades")},
+                **{chave: "" if passo in inf.passos_desligados else renderizado(getattr(inf, f"texto_{chave}"))
+                   for chave, passo in (("progressao", "progressao"), ("habilidades", "habilidades"),
+                                        ("tarefas", "tarefas"), ("fechamento_tarefas", "tarefas"))},
             },
             "etapas": _etapas(etapas, tabela),
             "itens": [

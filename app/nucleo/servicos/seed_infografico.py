@@ -17,10 +17,11 @@ from nucleo.models.revista import TAREFAS_POR_NIVEL, EtapaReferencial
 from nucleo.servicos import arquivos
 from nucleo.texto import TOKENS_BLOCO, TOKENS_INLINE, _proibidos
 
-CAMPOS_INF = ("habilidade", "texto_descritor", "texto_progressao", "texto_habilidades")
+CAMPOS_INF = ("habilidade", "texto_descritor", "texto_progressao", "texto_habilidades", "texto_tarefas",
+              "texto_fechamento_tarefas")
 CAMPOS_ETAPA = ("marca", "codigo", "texto", "junta_marca", "junta_habilidade")
 CAMPOS_ITEM = ("etapa", "descritor", "habilidade", "texto_alternativo", "analise")
-RICOS = ("texto_descritor", "texto_progressao", "texto_habilidades")
+RICOS = ("texto_descritor", "texto_progressao", "texto_habilidades", "texto_tarefas", "texto_fechamento_tarefas")
 
 
 def pasta(ano):
@@ -53,7 +54,8 @@ def validar(seed):
 
     try:
         form(InfograficoForm, {c: seed[c] for c in CAMPOS_INF}, "infográfico")
-        erros += [f"{c}: vazio" for c in RICOS if not seed[c].strip()]
+        # o fechamento das tarefas pode ficar vazio: MT não tem esse texto (D-317, D-323)
+        erros += [f"{c}: vazio" for c in RICOS if c != "texto_fechamento_tarefas" and not seed[c].strip()]
         erros += [f"{c}: recurso não permitido: {', '.join(r)}" for c in RICOS
                   if (r := _proibidos(seed[c], TOKENS_BLOCO | TOKENS_INLINE))]  # fmt: skip
         if list(seed["etapas"]) != EtapaReferencial.values:

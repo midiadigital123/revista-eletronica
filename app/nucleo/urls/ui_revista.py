@@ -35,7 +35,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 from nucleo.contexto import ano_da_sessao
 from nucleo.infografico import familia, form_do_campo, grade_referencial
 from nucleo.models import Ano, Revista, RevistaFasciculo, RevistaInfografico
-from nucleo.models.revista import TAREFAS_POR_NIVEL, EtapaReferencial, Marca
+from nucleo.models.revista import TAREFAS_POR_NIVEL, TITULOS_PASSO, EtapaReferencial, Marca
 from nucleo.revista import (
     FasciculoForm,
     RevistaForm,
@@ -220,6 +220,7 @@ def _contexto(request, revista, chave=None, form=None):
         "fasciculos": _forms_fasciculo(request, revista),
         "capa_tamanho": _tamanho(revista.capa), "capa_max": arquivos.CAPA_MAX,
         "infograficos": _infograficos(revista), "item_max": arquivos.ITEM_MAX, "passos_infografico": PASSOS_INFOGRAFICO,
+        "titulos_passo": TITULOS_PASSO,
         "marcas": Marca.choices, "etapas_referencial": EtapaReferencial.choices,
         "colunas_referencial": (("marca", "a marca"), ("habilidade", "a habilidade")),  # elos da grade (D-303)
         "pode_infograficos": request.pode_gravar and request.user.has_perms(PERMS_INFOGRAFICO_TODAS),
@@ -238,16 +239,9 @@ def _contexto(request, revista, chave=None, form=None):
     return contexto
 
 
-# Seções do template F2 que cada passo do infográfico usa (servicos/f2.gerar e html.contexto_pagina),
-# mostradas só para leitura no cartão (D-258).
-# ponytail: o cartão de cada infográfico mostra os dois fechamentos das tarefas (rótulos Alfa e Outras Etapas,
-# D-306); filtrar pelo tipo do cartão pede _textos_template por tipo.
-SECOES_DO_PASSO = {
-    "descritor": ("passo-descritor", "dlg-descritor"),
-    "habilidades": ("passo-habilidades",),
-    "progressao": ("passo-progressao",),
-    "tarefas": ("passo-tarefas", "dlg-tarefas", "tarefas-fechamento-alfa", "tarefas-fechamento-outras"),
-}
+# Seção do template F2 de cada passo do infográfico: o texto do balão do tour (servicos/f2.gerar), mostrado só
+# para leitura no bloco do passo (D-258). O + do passo é campo do infográfico (D-323).
+SECOES_DO_PASSO = {p: (f"passo-{p}",) for p in TITULOS_PASSO}  # ordem do tour
 
 
 def _textos_template(blocos):

@@ -35,7 +35,7 @@ test("template: Inserir variável atualiza o preview", async ({ page }) => {
   await expect(area).toHaveValue("## abertura\nBoas-vindas\n\nOlá, {{ano}}");
   await expect(preview.locator(".variavel-vazia")).toHaveText("{{ano}}");
   await expect(preview.locator("h3")).toHaveText("Boas-vindas");
-  await expect(editor.locator(".editor-template-erros")).toContainText("passo-descritor"); // validar ao vivo: faltam as outras 8
+  await expect(editor.locator(".editor-template-erros")).toContainText("passo-descritor"); // validar ao vivo: faltam as outras 6
   expect(erros).toEqual([]);
 
   await liberarBloqueio(page);

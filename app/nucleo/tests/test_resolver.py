@@ -156,7 +156,8 @@ def preencher_infograficos(revista, sha="a" * 64):
     (e com o texto da habilidade, que só MT usa, D-305)."""
     for inf in RevistaInfografico.objects.filter(revista=revista, arquivado_em__isnull=True):
         RevistaInfografico.objects.filter(pk=inf.pk).update(
-            habilidade="Inferir informação.", texto_habilidades="As habilidades.", texto_progressao="A progressão."
+            habilidade="Inferir informação.", texto_descritor="O descritor.", texto_habilidades="As habilidades.",
+            texto_progressao="A progressão.", texto_tarefas="As tarefas.",
         )
         for etapa, marca in (("9EF", "A"), ("5EF", "I")):
             RevistaInfograficoEtapa.objects.update_or_create(
@@ -360,7 +361,7 @@ class ResolverTest(TestCase):
 
     def test_pendencias(self):
         lp = self.go["LP"]
-        self.assertEqual([p.codigo for p in pendencias(lp)], ["infografico"] * 6 + ["capa"])
+        self.assertEqual([p.codigo for p in pendencias(lp)], ["infografico"] * 8 + ["capa"])
         preencher_infograficos(lp)
         Revista.objects.filter(pk=lp.pk).update(capa="capas/x.png", capa_sha256="c" * 64)
         self.assertEqual(pendencias(recarregar(lp)), [])  # sem SVG: o F2 sai dos infográficos (D-237)
@@ -451,7 +452,8 @@ class ResolverTest(TestCase):
             {k: r[k] for k in ("tipo", "titulo", "passos", "habilidade", "textos")},
             {"tipo": "outras", "titulo": "Avaliação e Currículo – Outras Etapas",
              "passos": ["descritor", "habilidades", "tarefas"], "habilidade": "Ler <b> & ver",
-             "textos": {"descritor": "<p>Os goianos.</p>\n", "progressao": "", "habilidades": "<p><strong>Hab</strong></p>\n"}},
+             "textos": {"descritor": "<p>Os goianos.</p>\n", "progressao": "", "habilidades": "<p><strong>Hab</strong></p>\n",
+                        "tarefas": "<p>As tarefas.</p>\n", "fechamento_tarefas": ""}},
         )
         self.assertEqual(r["etapas"], [  # ordem do referencial, só as gravadas, texto cru
             {"etapa": "1EF", "rotulo": "1º ano do Ensino Fundamental", "marca": "", "codigo": "EF<1>", "texto": ""},
@@ -567,12 +569,18 @@ class ResolverTest(TestCase):
         """Conselho da fase 2 (D-250): passo ligado com o texto do clique vazio abriria um modal só com o título."""
         lp, inf = self.infografico()
         titulo = "Avaliação e Currículo – Outras Etapas"
-        RevistaInfografico.objects.filter(pk=inf.pk).update(texto_habilidades="", texto_progressao=" ")
+        RevistaInfografico.objects.filter(pk=inf.pk).update(
+            texto_descritor="", texto_habilidades="", texto_progressao=" ", texto_tarefas="", texto_fechamento_tarefas=""
+        )
         self.assertEqual(self.mensagens(lp), [
+            f"{titulo}: falta o texto do clique do Descritor.",  # D-323: o ❶ não tem mais o texto do template
             f"{titulo}: o passo Habilidades está ligado e falta o texto do clique.",
             f"{titulo}: o passo Progressão está ligado e falta o texto do clique.",
-        ])
-        RevistaInfografico.objects.filter(pk=inf.pk).update(passos_desligados=["habilidades", "progressao"])
+            f"{titulo}: o passo Tarefas está ligado e falta o texto do clique.",
+        ])  # o fechamento das tarefas é opcional (MT não tem)
+        RevistaInfografico.objects.filter(pk=inf.pk).update(passos_desligados=["habilidades", "progressao", "tarefas"])
+        self.assertEqual(self.mensagens(lp), [f"{titulo}: falta o texto do clique do Descritor."])
+        RevistaInfografico.objects.filter(pk=inf.pk).update(texto_descritor="O descritor.")
         self.assertEqual(self.mensagens(lp), [])
 
     def test_mt_por_nivel_so_no_resolvido_de_mt(self):

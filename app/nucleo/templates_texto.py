@@ -21,7 +21,7 @@ from django.utils.safestring import mark_safe
 
 from nucleo import texto
 from nucleo.models import FotoRevista, RevistaFasciculo, Template, TemplateVersao
-from nucleo.models.revista import Motivo
+from nucleo.models.revista import TITULOS_PASSO, Motivo
 from nucleo.models.texto import Fasciculo
 from nucleo.servicos.resolver import versao_atual
 
@@ -30,12 +30,9 @@ SAL = "nucleo.admin.templates.impacto"
 VALIDADE = 30 * 60  # segundos; a tela fica aberta sob o bloqueio, que se renova
 ROTULOS = {
     "abertura": "Abertura", "introducao": "Introdução", "fechamento": "Fechamento",
-    "passo-descritor": "Passo: descritor", "passo-habilidades": "Passo: habilidades",
-    "passo-progressao": "Passo: progressão", "passo-tarefas": "Passo: tarefas",
-    "dlg-descritor": "Diálogo do descritor", "dlg-tarefas": "Diálogo das tarefas",
-    "tarefas-fechamento-alfa": "Fechamento das tarefas (Alfa)",
-    "tarefas-fechamento-outras": "Fechamento das tarefas (Outras Etapas)",
-    "fechamento-alfa": "Fechamento (Alfa)", "fechamento-outras": "Fechamento (Outras Etapas)",
+    "passo-descritor": "Balão do tour: 1 Descritor", "passo-habilidades": "Balão do tour: 2 Habilidades",
+    "passo-progressao": "Balão do tour: 3 Progressão", "passo-tarefas": "Balão do tour: 4 Tarefas",
+    "fechamento-alfa": "Agora é com você (Alfa)", "fechamento-outras": "Agora é com você (Outras Etapas)",
 }  # fmt: skip
 
 
@@ -135,8 +132,23 @@ def id_permitido(id_, fasciculo):
 
 
 def rotulo(id_):
-    """Nome legível do id da seção: "Passo: tarefas", "Diálogo do descritor"."""
+    """Nome legível do id da seção: "Balão do tour: 4 Tarefas", "Abertura"."""
     return ROTULOS.get(id_, id_)
+
+
+def titulo_fixo(id_):
+    """Título dos passo-* do F2, fixo no código (D-323); None nas outras seções."""
+    return TITULOS_PASSO.get(id_.removeprefix("passo-")) if id_.startswith("passo-") else None
+
+
+def com_titulos_fixos(corpo):
+    """O texto com o título fixo em cada passo-* (D-323), o resto intacto. Passa no form do template (admin e tela
+    B, texto inteiro ou por seção): título enviado num passo não vale."""
+    def trocar(m):
+        fixo = titulo_fixo(m[2])
+        return f"{m[1]}{fixo}" if fixo else m[0]
+
+    return re.sub(r"^(## +(passo-\S+)[ \t]*\n)[^\n]*", trocar, corpo, flags=re.M)
 
 
 def secoes_para_form(corpo):

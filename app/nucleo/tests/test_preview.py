@@ -41,9 +41,6 @@ F2 = (
     "## abertura\nAvaliação & Currículo\n\nSiga o tour.\n\nSegundo parágrafo.\n\n"
     "## passo-descritor\nDescritor\n\nO descritor.\n\n## passo-habilidades\nHabilidades\n\nAs habilidades.\n\n"
     "## passo-progressao\nProgressão\n\nA progressão.\n\n## passo-tarefas\nTarefas\n\nAs tarefas.\n\n"
-    "## dlg-descritor\nSobre o descritor\n\nDetalhe do descritor.\n\n## dlg-tarefas\nTarefas por nível\n\nOs itens.\n\n"
-    "## tarefas-fechamento-alfa\nFechamento das tarefas\n\nCompare os itens.\n\n"
-    "## tarefas-fechamento-outras\nFechamento das tarefas\n\nCompare os itens.\n\n"
     "## fechamento-alfa\nAgora é com você\n\nUse o template.\n\n## fechamento-outras\nAgora é com você\n\nUse o template.\n"
 )
 
@@ -58,6 +55,9 @@ def dois_infograficos(revista):
         revista=revista, tipo="alfa", defaults={"componente_id": revista.componente_id, "ano_id": revista.ano_id}
     )
     criar_demo.preencher_infograficos(revista, "infograficos/{tipo}-{p}.png")
+    RevistaInfografico.objects.filter(revista=revista, arquivado_em__isnull=True).update(
+        texto_fechamento_tarefas="Compare os itens."
+    )
     RevistaInfografico.objects.filter(revista=revista, tipo="alfa", arquivado_em__isnull=True).update(
         habilidade=DOCX["habilidade"] + " (alfa)"
     )
@@ -156,12 +156,9 @@ class PaginaTest(MediaTemporaria, TestCase):
         self.assertNotIn("faixa-vermelha", html.split("<body>")[1])
         self.assertNotIn("fetch(", html)
 
-    def test_cada_pagina_mostra_o_fechamento_das_tarefas_do_seu_tipo(self):  # D-306
-        TemplateVersao.objects.create(
-            template=self.templates["LP", "F2"], numero=3,
-            texto=F2.replace("Compare os itens.", "Itens do Alfa.", 1),
-        )  # fmt: skip
+    def test_cada_pagina_mostra_o_fechamento_das_tarefas_do_seu_tipo(self):  # D-306, D-323: campo do infográfico
         dois_infograficos(self.rev)
+        RevistaInfografico.objects.filter(revista=self.rev, tipo="alfa").update(texto_fechamento_tarefas="Itens do Alfa.")
         alfa, outras = (self.get(self.rev, t).content.decode() for t in ("alfa", "outras"))
         self.assertIn('f2-tarefas-fechamento"><p>Itens do Alfa.</p>', alfa)
         self.assertNotIn("Compare os itens.", alfa)
@@ -201,8 +198,8 @@ class PaginaTest(MediaTemporaria, TestCase):
         self.assertEqual(tour["intro"], {"title": "Avaliação & Currículo", "text": ""})
         self.assertEqual([s["target"] for s in tour["steps"]], ["f2-descritor", "f2-habilidades", "f2-progressao", "f2-tarefas"])
         self.assertEqual(set(tour), {"label", "intro", "steps", "modais"})
-        # O modal ❶ é o template + só o 4º parágrafo do docx: o texto genérico não se repete (D-258).
-        self.assertNotIn("O desenvolvimento das habilidades previstas", html)
+        # O modal ❶ é só o campo do infográfico: o texto genérico aparece uma vez (D-258, D-323).
+        self.assertEqual(html.count("O desenvolvimento das habilidades previstas"), 1)
         self.assertEqual(html.count("Como exemplo dessa trajetória"), 1)
 
     def test_fechamento_das_tarefas_some_com_o_passo_desligado(self):
