@@ -8,7 +8,7 @@
 ## Doing
 
 ## Review
-- **K-066** Intervalo mínimo preso em "Salvando…": modal de impacto invisível no popover fechado (`feat/impacto-popover` → `integ/impacto-popover`, worktree `../revista-express-trabalho`) · D-321 · conferido pelo usuário na 8002 (modal aparece ao clicar fora) · commit `41a0406` · aguarda o merge
+- **K-066** Intervalo mínimo preso em "Salvando…": modal de impacto invisível no popover fechado (`feat/impacto-popover` → `integ/impacto-popover`, worktree `../revista-express-trabalho`) · D-321 · conferido pelo usuário na 8002 (modal aparece ao clicar fora) · commit `41a0406`; na `integ` em `8ec16b6` · aguarda o merge na `main`
   - [x] causa no log e no código
   - [x] correção em `autosave.js`
   - [x] E2E com saída por clique fora (falha sem a correção, passa com ela)
