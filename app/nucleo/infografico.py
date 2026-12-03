@@ -3,7 +3,8 @@
 A view do passo "Infográficos" (`urls/ui_revista.py`) só traduz o POST e chama `form_do_campo`;
 a validação e a gravação ficam aqui, como em `nucleo/revista.py`. `<pk>` é o do `RevistaInfografico`:
 
-- `inf-<pk>-<habilidade|texto_descritor|texto_habilidades|texto_progressao>` → `RevistaInfografico`;
+- `inf-<pk>-<habilidade|texto_descritor|texto_habilidades|texto_progressao|texto_tarefas|texto_fechamento_tarefas>`
+  → `RevistaInfografico` (o texto do + de cada passo e o fechamento das tarefas, D-323);
 - `inf-<pk>-passo-<habilidades|progressao|tarefas>`, valor `on` (ligado) ou vazio → `passos_desligados`;
 - `inf-<pk>-etapa-<1EF…3EM>-<marca|codigo|texto>` → `RevistaInfograficoEtapa`;
 - `inf-<pk>-etapa-<2EF…3EM>-<junta_marca|junta_habilidade>`, valor `on` ou vazio → a mescla com a de cima (D-301);
@@ -33,7 +34,8 @@ class InfograficoForm(forms.ModelForm):
 
     class Meta:
         model = RevistaInfografico
-        fields = ["habilidade", "texto_descritor", "texto_habilidades", "texto_progressao"]
+        fields = ["habilidade", "texto_descritor", "texto_habilidades", "texto_progressao", "texto_tarefas",
+                  "texto_fechamento_tarefas"]
 
 
 class EtapaForm(forms.ModelForm):
@@ -70,7 +72,7 @@ class ImagemForm(forms.Form):
 
 CAMPO = re.compile(
     r"inf-(?P<pk>\d+)-(?:"
-    r"(?P<inf>habilidade|texto_descritor|texto_habilidades|texto_progressao)"
+    r"(?P<inf>habilidade|texto_descritor|texto_habilidades|texto_progressao|texto_tarefas|texto_fechamento_tarefas)"
     rf"|passo-(?P<passo>{'|'.join(PASSOS_DESLIGAVEIS)})"
     rf"|etapa-(?P<etapa>{'|'.join(EtapaReferencial.values)})-(?P<etapa_campo>marca|codigo|texto|junta_marca|junta_habilidade)"
     r"|item-(?P<posicao>[1-4])-(?P<item_campo>etapa|descritor|habilidade|texto_alternativo|analise|imagem))"

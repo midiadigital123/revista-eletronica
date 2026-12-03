@@ -5,6 +5,7 @@ Gera <pasta_saida>/<cc>-<tipo>.json e <cc>-<tipo>-item-<n>.png. Os nomes dos cam
 `nucleo/infografico.py`; os textos ricos saem em Markdown (parágrafo e negrito, sem título #).
 Para com erro se o Word fugir do formato esperado (12 etapas, marcas iguais nas duas tabelas,
 4 itens com imagem e análise, 3 textos de clique). Pillow só para empilhar item com 2 imagens.
+O texto do + das Tarefas sai do Word quando ele o traz (LP); o que o Word não traz fica como está no JSON (D-323).
 """
 
 import io
@@ -188,12 +189,14 @@ def converter(docx, tipo):
             erro(f"texto do clique vazio: {campo}")
 
     # Itens (2º "❹TAREFAS"): rótulo da etapa, códigos P…, imagem(ns), análise.
-    blocos_item, atual = {}, None
+    blocos_item, atual, abertura = {}, None, []
     for puro, md, imgs in paras[tarefas[1] + 1 :]:
         if puro in POR_ROTULO:
             atual = blocos_item.setdefault(POR_ROTULO[puro], {"imgs": [], "analise": []})
         elif atual is None:
-            continue  # "Aqui, apresentamos…": é texto do template F2
+            if puro:
+                abertura.append(md)  # "Aqui, apresentamos…": o texto do + do passo Tarefas (D-323)
+            continue
         elif imgs:
             atual["imgs"] += imgs
         elif re.fullmatch(r"P\w+", puro):
@@ -216,6 +219,7 @@ def converter(docx, tipo):
     seed = {
         "fonte": Path(docx).name, "componente": "LP", "tipo": tipo, "habilidade": habilidade,
         **{c: "\n\n".join(v) for c, v in textos.items()},
+        **({"texto_tarefas": "\n\n".join(abertura)} if abertura else {}),
         "etapas": etapas, "itens": itens,
     }  # fmt: skip
     if not habilidade:
@@ -334,6 +338,19 @@ def png(partes):
     return saida.getvalue()
 
 
+# Textos que o Word não traz (D-323): o + das Tarefas de MT e o fechamento das tarefas vieram do template F2 e
+# moram no seed. Reconverter mantém o valor do JSON que já está na pasta de saída.
+FORA_DO_WORD = ("texto_tarefas", "texto_fechamento_tarefas")
+
+
+def manter_fora_do_word(seed, destino):
+    """O seed com as chaves de FORA_DO_WORD que faltam vindas do JSON atual (vazio sem ele), depois dos textos."""
+    antigo = json.loads(destino.read_text(encoding="utf-8")) if destino.exists() else {}
+    extra = {c: seed.get(c, antigo.get(c, "")) for c in FORA_DO_WORD}
+    antes = {k: v for k, v in seed.items() if k not in FORA_DO_WORD and k not in ("etapas", "itens")}
+    return {**antes, **extra, "etapas": seed["etapas"], "itens": seed["itens"]}
+
+
 def main():
     args = sys.argv[1:]
     if len(args) == 3:
@@ -342,6 +359,7 @@ def main():
         sys.exit(__doc__)
     docx, cc, tipo, pasta = args[0], args[1], args[2], Path(args[3])
     seed, imagens = (converter_mt if cc == "mt" else converter)(docx, tipo)
+    seed = manter_fora_do_word(seed, pasta / f"{cc}-{tipo}.json")
     pasta.mkdir(parents=True, exist_ok=True)
     for nome, partes in imagens.items():
         (pasta / nome).write_bytes(png(partes))

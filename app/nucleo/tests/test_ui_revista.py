@@ -10,6 +10,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 
 from nucleo.admin.bloqueio import CAMPO_SESSAO
+from nucleo.models.revista import TITULOS_PASSO
 from nucleo.models import (
     Ano,
     Bloqueio,
@@ -407,7 +408,7 @@ class RevistaUiTest(Base):
         self.assertNotContains(self.abrir(), f'name="inf-{inf.pk}-item-1-habilidade"')  # LP segue com etapa e descritor
 
     def template_f2(self):
-        """Versão nova do template F2 da revista com as 10 seções do test_preview."""
+        """Versão nova do template F2 da revista com as 7 seções do test_preview."""
         from nucleo.tests.test_preview import F2
 
         rf = RevistaFasciculo.objects.get(revista=self.rev, fasciculo="F2")
@@ -419,36 +420,44 @@ class RevistaUiTest(Base):
         return rf
 
     def test_infografico_ordem_numeros_e_linhas(self):
-        """D-258: ❷ habilidades, a grade logo depois, ❸ progressão; caixas com rows="4" (o field-sizing fora do foco só se vê no navegador)."""
+        """D-323: 4 blocos na ordem do tour, cada um com o título fixo e os seus campos; caixas com rows="4"."""
         html = self.abrir().content.decode()
-        pk = self.outras().pk
-        ordem = [f'id="inf-{pk}-texto_descritor"', "Texto do clique ❷ (habilidades)", f'id="inf-{pk}-texto_habilidades"',
-                 "Referencial por etapa", "Texto do clique ❸ (progressão)", f'id="inf-{pk}-texto_progressao"',
-                 f'id="inf-{pk}-item-1-analise"']  # fmt: skip
+        n = f"inf-{self.outras().pk}"
+        ordem = ["Passos do tour",
+                 f'id="{n}-bloco-descritor"', f'id="{n}-habilidade"', f'id="{n}-texto_descritor"',
+                 f'id="{n}-bloco-habilidades"', f'id="{n}-texto_habilidades"', "Referencial por etapa",
+                 f'id="{n}-bloco-progressao"', f'id="{n}-texto_progressao"',
+                 f'id="{n}-bloco-tarefas"', f'id="{n}-texto_tarefas"', f'id="{n}-item-1-analise"',
+                 f'id="{n}-texto_fechamento_tarefas"']  # fmt: skip
         self.assertEqual([html.index(t) for t in ordem], sorted(html.index(t) for t in ordem))
-        for campo in ("texto_descritor", "texto_habilidades", "texto_progressao", "item-1-analise"):
-            self.assertIn(f'id="inf-{pk}-{campo}" name="inf-{pk}-{campo}" rows="4"', html)
+        for numero, titulo in enumerate(TITULOS_PASSO.values(), 1):
+            self.assertRegex(html, rf'<span class="revista-passo-num"[^>]*>{numero}</span>\s*{titulo}')
+        for campo in ("texto_descritor", "texto_habilidades", "texto_progressao", "texto_tarefas",
+                      "texto_fechamento_tarefas", "item-1-analise"):
+            self.assertIn(f'id="{n}-{campo}" name="{n}-{campo}" rows="4"', html)
+        self.assertNotIn("Texto do clique", html)
+        self.assertNotIn("Diálogo do descritor", html)
 
     def test_infografico_mostra_os_textos_do_template(self):
+        """D-323: cada bloco mostra só o balão do tour (passo-*); o + é o campo do infográfico."""
         rf = self.template_f2()
         r = self.abrir()
-        self.assertContains(r, "Do template: Passo: descritor, Diálogo do descritor")
-        self.assertContains(r, "Detalhe do descritor.")
-        self.assertContains(r, 'href="?secao=F2%3Adlg-descritor#secao"')
-        self.assertContains(r, "Do template: Passo: tarefas, Diálogo das tarefas, Fechamento das tarefas")
-        self.assertContains(r, "Compare os itens.")
+        self.assertContains(r, "Do template: Balão do tour: 1 Descritor</summary>")
+        self.assertContains(r, "O descritor.")
+        self.assertContains(r, 'href="?secao=F2%3Apasso-descritor#secao"')
+        self.assertContains(r, "Do template: Balão do tour: 4 Tarefas</summary>")
         # Com cópia na revista, o cartão mostra o texto da cópia.
         versao = TemplateVersao.objects.filter(template=rf.template).order_by("-numero").first()
         RevistaSecao.objects.create(
-            revista_fasciculo=rf, template=rf.template, template_versao=versao, secao="dlg-descritor", texto="Meu descritor."
+            revista_fasciculo=rf, template=rf.template, template_versao=versao, secao="passo-descritor", texto="Meu balão."
         )
         r = self.abrir()
-        self.assertContains(r, "Meu descritor.")
-        self.assertNotContains(r, "Detalhe do descritor.")
+        self.assertContains(r, "Meu balão.")
+        self.assertNotContains(r, "O descritor.")
         # O badge aparece na lista de seções e no "Do template" do cartão.
         self.assertContains(r, '<span class="badge badge-secundario">cópia</span>', count=2)
         # Markdown cru com autoescape: HTML na seção sai como texto.
-        RevistaSecao.objects.filter(secao="dlg-descritor").update(texto="<script>alert(1)</script>")
+        RevistaSecao.objects.filter(secao="passo-descritor").update(texto="<script>alert(1)</script>")
         r = self.abrir()
         self.assertContains(r, "&lt;script&gt;alert(1)&lt;/script&gt;")
         self.assertNotContains(r, "<script>alert(1)</script>")

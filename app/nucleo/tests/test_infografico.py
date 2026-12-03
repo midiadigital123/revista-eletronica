@@ -53,12 +53,17 @@ class FormDoCampoTest(MediaTemporaria, TestCase):
         return form.errors
 
     def test_campos_do_infografico(self):
-        campos = ("habilidade", "texto_descritor", "texto_habilidades", "texto_progressao")
+        campos = ("habilidade", "texto_descritor", "texto_habilidades", "texto_progressao", "texto_tarefas",
+                  "texto_fechamento_tarefas")  # os 2 últimos: D-323
         for c in campos:
             self.gravar(c, f"Valor de {c}")
         self.inf.refresh_from_db()
         self.assertEqual([getattr(self.inf, c) for c in campos], [f"Valor de {c}" for c in campos])
         self.assertEqual(self.inf.history.count(), 1 + len(campos))  # .save(): o histórico registra
+        for c in ("texto_tarefas", "texto_fechamento_tarefas"):  # a inversa: esvaziar no mesmo campo
+            self.gravar(c, "")
+        self.inf.refresh_from_db()
+        self.assertEqual((self.inf.texto_tarefas, self.inf.texto_fechamento_tarefas), ("", ""))
 
     def test_etapa_cria_a_linha_e_grava(self):
         self.gravar("etapa-5EF-marca", "I")
@@ -125,7 +130,8 @@ class FormDoCampoTest(MediaTemporaria, TestCase):
     def test_campo_desconhecido_ou_de_outra_revista(self):
         for campo in (
             f"inf-{self.inf_outra.pk}-habilidade",
-            f"inf-{self.inf.pk + self.inf_outra.pk}-habilidade",
+            f"inf-{self.inf_outra.pk}-texto_tarefas",  # outra revista
+            f"inf-{self.inf.pk + self.inf_outra.pk}-texto_fechamento_tarefas",  # infográfico inexistente
             self.campo("etapa-0EF-codigo"),
             self.campo("etapa-5EF-outro"),
             self.campo("item-5-analise"),

@@ -10,9 +10,9 @@ import { expect, test } from "@playwright/test";
 import { CAPA, alpinePronto, entrar, fichaComTemplates, infograficoMinimo, liberarBloqueio, preencher, salvarInfografico } from "./helpers";
 
 const QUINTO = "5º ano do Ensino Fundamental";
-// Títulos dos passos no template "Padrão (F2)" de LP (carregar_templates).
+// Títulos fixos dos passos (models/revista.py::TITULOS_PASSO, D-323).
 const [DESCRITOR, HABILIDADES, PROGRESSAO, TAREFAS] = [
-  "Descritor", "Descrição das habilidades no referencial curricular", "Progressão da habilidade", "Tarefas por nível de complexidade",
+  "Descritor", "Descrição das habilidades na BNCC", "Progressão da habilidade na BNCC", "Tarefas por nível de complexidade",
 ];
 
 test("infográficos: 2 cartões, Outras Etapas inteiro, prévia com tour e imagem, desligar Progressão", async ({ page }) => {
@@ -30,13 +30,18 @@ test("infográficos: 2 cartões, Outras Etapas inteiro, prévia com tour e image
   await infograficoMinimo(page, cartoes.nth(0));
 
   // 2. Outras Etapas inteiro: habilidade e os 3 textos, a grade (2 marcas, código e texto) e os 4 itens.
-  for (const [rotulo, valor] of [
-    ["Habilidade destacada", "Habilidade E2E das outras etapas."],
-    ["Texto do clique ❶ (descritor)", "Descritor E2E."],
-    ["Texto do clique ❷ (habilidades)", "Habilidades E2E."],
-    ["Texto do clique ❸ (progressão)", "Progressão E2E."],
+  // D-323: um bloco por passo, na ordem do tour; cada bloco tem o seu "Texto do botão +".
+  await salvar(() => preencher(outras.getByLabel("Habilidade destacada", { exact: true }), "Habilidade E2E das outras etapas."));
+  const blocos = outras.locator("section.inf-bloco h4");
+  await expect(blocos).toHaveText([DESCRITOR, HABILIDADES, PROGRESSAO, TAREFAS].map((t, i) => `${i + 1} ${t}`));
+  for (const [bloco, valor] of [
+    [DESCRITOR, "Descritor E2E."],
+    [HABILIDADES, "Habilidades E2E."],
+    [PROGRESSAO, "Progressão E2E."],
+    [TAREFAS, "Tarefas E2E."],
   ]) {
-    await salvar(() => preencher(outras.getByLabel(rotulo, { exact: true }), valor));
+    const campo = outras.getByRole("region", { name: bloco, exact: true }).getByLabel("Texto do botão +", { exact: true });
+    await salvar(() => preencher(campo, valor));
   }
   // D-301/D-303: o seed junta a habilidade do 5º ano e a marca do 9º ano à de cima; soltar o elo mostra os campos.
   // O checkbox do elo é sr-only: clica-se no elo (o label pai), como a pessoa faz.
@@ -91,6 +96,10 @@ test("infográficos: 2 cartões, Outras Etapas inteiro, prévia com tour e image
   await expect.poll(() => imagem.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   await page.keyboard.press("Escape");
   await expect(dialogo).toBeHidden();
+  // D-323: cada modal do + é só o campo do bloco, com o título fixo.
+  await expect(page.locator("#dlg-descritor")).toContainText(DESCRITOR);
+  await expect(page.locator("#dlg-descritor p")).toHaveText(["Descritor E2E."]);
+  await expect(page.locator("#dlg-tarefas p")).toHaveText(["Tarefas E2E."]);
 
   // 5. Desligar "Progressão" na ficha: o bloco e o passo saem da prévia.
   await page.goto(`/ui/revista/2026/${revista}/`);

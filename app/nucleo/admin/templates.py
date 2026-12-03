@@ -31,7 +31,9 @@ from nucleo.admin.cadastro import ExclusaoAdminMixin
 from nucleo.models import Ano, Template
 from nucleo.servicos import bloqueio
 from nucleo.servicos.resolver import versao_atual
-from nucleo.templates_texto import ASSINATURA, assinar, assinatura, com_uso, criar_versao, impacto, ler_assinatura
+from nucleo.templates_texto import (
+    ASSINATURA, assinar, assinatura, com_titulos_fixos, com_uso, criar_versao, impacto, ler_assinatura,
+)
 from nucleo.variaveis import VARIAVEIS
 
 
@@ -71,7 +73,7 @@ class TemplateForm(forms.ModelForm):
         self.fields["texto"].widget.fasciculo = self.instance.fasciculo or ""
 
     def clean_texto(self):
-        return self.cleaned_data["texto"].replace("\r\n", "\n").replace("\r", "\n")
+        return com_titulos_fixos(self.cleaned_data["texto"].replace("\r\n", "\n").replace("\r", "\n"))
 
     def clean(self):
         dados = super().clean()

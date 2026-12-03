@@ -5,6 +5,7 @@ from django.test import SimpleTestCase
 from django.utils.html import escape, json_script
 from django.utils.safestring import SafeData
 
+from nucleo.models.revista import TITULOS_PASSO
 from nucleo.servicos import f2
 
 ETAPAS = ("1EF", "2EF", "3EF", "4EF", "5EF", "6EF", "7EF", "8EF", "9EF", "1EM", "2EM", "3EM")
@@ -66,8 +67,6 @@ def secoes():
         "passo-habilidades": s("passo-habilidades", "Habilidades", "<p>As habilidades.</p>"),
         "passo-progressao": s("passo-progressao", "Progressão", "<p>A progressão.</p>"),
         "passo-tarefas": s("passo-tarefas", "Tarefas", "<p>As tarefas.</p>"),
-        "dlg-descritor": s("dlg-descritor", "Sobre o descritor", "<p>Corpo do descritor.</p>"),
-        "dlg-tarefas": s("dlg-tarefas", "Tarefas por nível", "<p>Corpo das tarefas.</p>"),
     }
 
 
@@ -79,7 +78,8 @@ def infografico(passos=f2.PASSOS, tipo="alfa", etapas=None):
     return {
         "tipo": tipo, "titulo": tipo, "passos": list(passos),
         "habilidade": "Interpretar texto com auxílio de material gráfico diverso.",
-        "textos": {"descritor": "<p>Texto ❶.</p>", "progressao": "<p>Texto ❸.</p>", "habilidades": "<p>Texto ❷.</p>"},
+        "textos": {"descritor": "<p>Texto ❶.</p>", "progressao": "<p>Texto ❸.</p>", "habilidades": "<p>Texto ❷.</p>",
+                   "tarefas": "<p>Texto ❹.</p>", "fechamento_tarefas": "<p>Fechamento.</p>"},
         "etapas": etapas,
         "itens": [{"posicao": p, "etapa": e, "rotulo": f"{e} rótulo", "descritor": "D05", "imagem": f"item{p}.png",
                    "imagem_sha256": "0" * 64, "texto_alternativo": f"Item {p}", "analise": f"<p>Análise {p}.</p>"}
@@ -102,6 +102,34 @@ def ids(svg):
 
 
 class GerarTest(SimpleTestCase):
+    def test_foto_anterior_a_d323_mostra_o_que_mostrava(self):
+        info = infografico()
+        for chave in ("tarefas", "fechamento_tarefas"):
+            del info["textos"][chave]
+        secs = {**secoes(), "dlg-descritor": {"id": "dlg-descritor", "titulo": "D", "corpo": "<p>Genérico.</p>"},
+                "dlg-tarefas": {"id": "dlg-tarefas", "titulo": "T", "corpo": "<p>Aqui.</p>"},
+                "tarefas-fechamento-alfa": {"id": "tarefas-fechamento-alfa", "titulo": "F", "corpo": "<p>Fim.</p>"}}
+        modais = {m["id"]: str(m["corpo"]) for m in gerar(info, secs)["modais"]}
+        self.assertEqual(modais["dlg-descritor"], "<p>Genérico.</p><p>Texto ❶.</p>")
+        self.assertEqual(modais["dlg-tarefas"], "<p>Aqui.</p>")
+        self.assertEqual(f2.textos(info, secs)["fechamento_tarefas"], "<p>Fim.</p>")
+        info["passos"].remove("tarefas")
+        self.assertEqual(f2.textos(info, secs)["fechamento_tarefas"], "")
+
+    def test_um_clique_um_campo_e_titulos_fixos(self):  # D-323
+        r = gerar()
+        modais = {m["id"]: m for m in r["modais"]}
+        self.assertEqual(str(modais["dlg-descritor"]["corpo"]), "<p>Texto ❶.</p>")  # sem texto do template somado
+        self.assertEqual(str(modais["dlg-habilidades"]["corpo"]), "<p>Texto ❷.</p>")
+        self.assertEqual(str(modais["dlg-progressao"]["corpo"]), "<p>Texto ❸.</p>")
+        self.assertEqual(str(modais["dlg-tarefas"]["corpo"]), "<p>Texto ❹.</p>")
+        for p in f2.PASSOS:
+            self.assertEqual(str(modais[f"dlg-{p}"]["titulo"]), TITULOS_PASSO[p])
+        self.assertEqual([(s["title"], s["text"]) for s in r["tour"]["steps"]], [
+            ("Descritor", "O descritor."), ("Descrição das habilidades na BNCC", "As habilidades."),
+            ("Progressão da habilidade na BNCC", "A progressão."), ("Tarefas por nível de complexidade", "As tarefas."),
+        ])
+
     def test_passo_desligado_some_do_svg_do_tour_e_dos_modais(self):
         r = gerar(infografico(passos=("descritor", "habilidades", "tarefas")))
         self.assertNotIn("f2-progressao", ids(r["svg"]))
@@ -141,15 +169,12 @@ class GerarTest(SimpleTestCase):
         info["etapas"][0]["codigo"] = ESCAPE
         info["itens"][0]["descritor"] = ESCAPE
         info["itens"][0]["texto_alternativo"] = ESCAPE
-        secs = secoes()
-        secs["passo-descritor"]["titulo"] = escape(ESCAPE)  # o resolvido entrega o título escapado
-        r = gerar(info, secs)
+        r = gerar(info)
 
         textos = ["".join(el.itertext()) for el in ET.fromstring(r["svg"]).iter()]
         self.assertTrue(any(t == ESCAPE for t in textos))  # a habilidade, literal
         self.assertTrue(any(f"({ESCAPE})" in t for t in textos))  # o código BNCC
         self.assertNotIn("</script>", r["svg"])
-        self.assertEqual(r["tour"]["steps"][0]["title"], ESCAPE)
         self.assertEqual(json_script(r["tour"]).count("</script>"), 1)  # só o fechamento da tag
         self.assertIn(escape(ESCAPE), r["modais"][-1]["titulo"])
         self.assertIn(f'alt="{escape(ESCAPE)}"', r["modais"][-1]["corpo"])

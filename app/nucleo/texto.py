@@ -35,15 +35,13 @@ REF_LINK = re.compile(r"^ {0,3}\[[^\]]+\]:", re.M)  # definição de referência
 TEXTO_MAX = 100_000
 
 SECOES_F1 = ("introducao",)
+# D-323: o texto do + de cada passo e o fechamento das tarefas são da revista (campos do infográfico); o template
+# guarda o que é igual em toda revista: a abertura, o texto do balão de cada passo e o "Agora é com você".
 SECOES_F2 = (
     "abertura", "passo-descritor", "passo-habilidades", "passo-progressao", "passo-tarefas",
-    "dlg-descritor", "dlg-tarefas", "tarefas-fechamento-alfa", "tarefas-fechamento-outras",
     "fechamento-alfa", "fechamento-outras",  # "Agora é com você" por tipo (D-312)
 )  # fmt: skip
 SECOES = {"F1": SECOES_F1, "F2": SECOES_F2}
-# Seções que podem ficar sem corpo (D-317): MT não tem "Fechamento das tarefas"; o campo fica vazio, no template,
-# para a Pedagógica preencher se mudar de ideia. Vazia, a página F2 não mostra o bloco (`f2.html`).
-SECOES_OPCIONAIS = ("tarefas-fechamento-alfa", "tarefas-fechamento-outras")
 
 # Marcador neutro da variável: caracteres de uso privado do Unicode em volta de um
 # nonce por chamada. O markdown-it os trata como letras (nem pontuação nem espaço),
@@ -190,8 +188,7 @@ def validar(texto, fasciculo):
             erros.append(f"Seção {id_}: falta o título (1ª linha).")
         elif ruins := _proibidos(titulo, {"paragraph_open", "paragraph_close", "text", "text_special"}):
             erros.append(f"Seção {id_}: o título é texto puro; tem {', '.join(ruins)}.")
-        if corpo or id_ not in SECOES_OPCIONAIS:
-            erros += _erros_corpo(corpo, f"Seção {id_}: ")
+        erros += _erros_corpo(corpo, f"Seção {id_}: ")
 
     erros += _erros_variaveis(texto)
     if erros:
