@@ -9,6 +9,7 @@ from django.db.models import Q
 
 from nucleo.models import Corte, MatrizEtapaCC
 from nucleo.models.cadastro import ETAPAS_CANONICAS
+from nucleo.servicos import f2
 from nucleo.servicos.f2 import texto_puro
 from nucleo.servicos.resolver import resolver
 
@@ -81,18 +82,21 @@ def pendencias_f1(revista, resolvido):
 def pendencias_f2(resolvido):
     """Os infográficos ativos: o que falta para o svg-tour não abrir modal vazio."""
     saida = []
+    por_id = {s["id"]: s for s in resolvido["f2"].get("secoes") or []}
     for inf in resolvido["f2"].get("infograficos", []):  # foto antiga (arquivada) não tem a chave
-        passos, etapas, faltas = inf["passos"], inf["etapas"], []
+        passos, etapas, faltas, textos = inf["passos"], inf["etapas"], [], f2.textos(inf, por_id)
         if not inf["habilidade"].strip():
             faltas.append("falta a habilidade destacada.")
         if "habilidades" in passos and not any(e["codigo"].strip() or e["texto"].strip() for e in etapas):
             faltas.append("o passo Habilidades está ligado e nenhuma etapa tem código ou texto.")
         if "progressao" in passos and sum(bool(e["marca"]) for e in etapas) < 2:
             faltas.append("o passo Progressão precisa de pelo menos 2 etapas com marca.")
+        if not texto_puro(textos["descritor"]):  # o + do descritor está sempre no infográfico (D-323)
+            faltas.append("falta o texto do clique do Descritor.")
         faltas += [  # sem o texto, o + abriria um modal só com o título (D-250)
             f"o passo {rotulo} está ligado e falta o texto do clique."
-            for p, rotulo in (("habilidades", "Habilidades"), ("progressao", "Progressão"))
-            if p in passos and not texto_puro(inf["textos"][p])
+            for p, rotulo in (("habilidades", "Habilidades"), ("progressao", "Progressão"), ("tarefas", "Tarefas"))
+            if p in passos and not texto_puro(textos[p])
         ]
         if "tarefas" in passos and sum(bool(i["imagem"]) for i in inf["itens"]) < 4:  # posições 1 a 4, únicas
             faltas.append("o passo Tarefas precisa dos 4 itens com imagem.")

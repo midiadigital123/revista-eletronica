@@ -105,8 +105,8 @@ def contexto_pagina(
         **comum,
         "titulo": inf["titulo"],
         "abertura": por_id.get("abertura"),
-        # Compara os itens: vem depois do infográfico e só com o passo Tarefas ligado (D-258).
-        "tarefas_fechamento": por_id.get(f"tarefas-fechamento-{tipo}") if "tarefas" in inf["passos"] else None,
+        # Compara os itens: vem depois do infográfico; o resolvido o esvazia com o passo Tarefas desligado (D-258, D-323).
+        "tarefas_fechamento": f2.textos(inf, por_id)["fechamento_tarefas"],
         "fechamento": por_id.get(f"fechamento-{tipo}"),  # "Agora é com você" por tipo (D-312)
         "atividades": (atividades or {}).get(tipo),
         "sem_template_f2": secoes_f2 is None,

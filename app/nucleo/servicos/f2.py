@@ -12,7 +12,7 @@ from django.template.loader import render_to_string
 from django.utils.html import format_html, strip_tags
 from django.utils.safestring import mark_safe
 
-from nucleo.models.revista import PASSOS, EtapaReferencial
+from nucleo.models.revista import PASSOS, TITULOS_PASSO, EtapaReferencial
 from nucleo.texto import html_para_texto
 
 # Config do tour (antes em svg-tour/avaliacao-e-curriculo/revista.json); os textos vêm das seções.
@@ -89,12 +89,13 @@ def textos_impresso(inf):
     def juntar(sep, partes):
         return sep.join(p.strip() for p in partes if p and p.strip())
 
-    t = inf["textos"]
+    t = {"tarefas": "", "fechamento_tarefas": "", **inf["textos"]}  # foto anterior à D-323: na seção do template
     pares = [
         ("Habilidade", inf["habilidade"]),
         ("❶ Descritor", html_para_texto(t["descritor"])),
         ("❷ Habilidades", html_para_texto(t["habilidades"])),
         ("❸ Progressão", html_para_texto(t["progressao"])),
+        ("❹ Tarefas", html_para_texto(t["tarefas"])),
         ("Referencial", juntar("\n", (
             juntar(" · ", (e["rotulo"] or e["etapa"], e["marca"], e["codigo"], e["texto"])) for e in inf["etapas"]
         ))),
@@ -102,6 +103,7 @@ def textos_impresso(inf):
             i["habilidade"] if inf.get("por_nivel") else juntar(" – ", (i["descritor"], i["rotulo"])),
             i["texto_alternativo"], html_para_texto(i["analise"]),
         ))) for i in inf["itens"]),
+        ("Fechamento das tarefas", html_para_texto(t["fechamento_tarefas"])),
     ]  # fmt: skip
     return [(rotulo, texto.strip()) for rotulo, texto in pares if texto and texto.strip()]
 
@@ -202,6 +204,24 @@ def _tarefas(itens):
     return saida, round(sum(i["extra"] for i in saida), 1) or 0  # 0.0 sairia "463.0" no translate
 
 
+def textos(inf, secoes):
+    """Textos dos cliques e o fechamento das tarefas de um infográfico resolvido. `secoes`: {id: {"corpo", ...}}.
+
+    Foto anterior à D-323 (revista arquivada ou marco do impresso) não tem `tarefas`: o ❶ somava o `dlg-descritor` do
+    template, e o ❹ e o fechamento das tarefas eram seções. Lidos daqui, os dois formatos saem iguais ao que mostravam.
+    """
+    t = inf["textos"]
+    if "tarefas" in t:
+        return t
+
+    def corpo(id_):
+        return (secoes.get(id_) or {}).get("corpo", "")
+
+    fechamento = corpo(f"tarefas-fechamento-{inf['tipo']}") if "tarefas" in inf["passos"] else ""
+    return {**t, "descritor": corpo("dlg-descritor") + t["descritor"], "tarefas": corpo("dlg-tarefas"),
+            "fechamento_tarefas": fechamento}
+
+
 def gerar(infografico, secoes, base_imagens, componente):
     """Um infográfico de resolvido["f2"]["infograficos"] -> {"svg", "tour", "modais"}.
 
@@ -216,7 +236,7 @@ def gerar(infografico, secoes, base_imagens, componente):
     def secao(id_):
         return secoes.get(id_, {"titulo": "", "corpo": ""})
 
-    textos = infografico["textos"]
+    textos_ = textos(infografico, secoes)
     por_nivel = infografico.get("por_nivel", False)
     tabela, celulas, cresceu = _tabela(infografico["etapas"])
     itens = sorted(infografico["itens"], key=lambda i: i["posicao"]) if "tarefas" in ligados else []
@@ -224,13 +244,8 @@ def gerar(infografico, secoes, base_imagens, componente):
     pos, altura_svg = _layout(ligados, {"habilidades": cresceu if "habilidades" in ligados else 0,
                                         "tarefas": cresceu_tarefas})
 
-    modais = [{"id": "dlg-descritor", "titulo": mark_safe(secao("dlg-descritor")["titulo"]),
-               "corpo": mark_safe(secao("dlg-descritor")["corpo"] + textos["descritor"])}]
-    for passo in ("habilidades", "progressao", "tarefas"):
-        if passo in ligados:
-            corpo = secao("dlg-tarefas")["corpo"] if passo == "tarefas" else textos[passo]
-            modais.append({"id": f"dlg-{passo}", "titulo": mark_safe(secao(f"passo-{passo}")["titulo"]),
-                           "corpo": mark_safe(corpo)})
+    # Um clique, um campo (D-323): o + de cada passo abre o texto do infográfico, com o título fixo do passo.
+    modais = [{"id": f"dlg-{p}", "titulo": TITULOS_PASSO[p], "corpo": mark_safe(textos_[p])} for p in ligados]
     for n, item in enumerate(itens, 1):
         img = format_html('<img src="{}{}" alt="{}">', base_imagens, PurePosixPath(item["imagem"]).name, item["texto_alternativo"]) if item["imagem"] else ""
         titulo = f"Nível {n}" if por_nivel else format_html("{} – {}", item["descritor"], item["rotulo"])
@@ -241,7 +256,7 @@ def gerar(infografico, secoes, base_imagens, componente):
         "label": ROTULO_TOUR,
         # Só o título: os parágrafos da abertura já estão na página, logo acima do infográfico (D-258).
         "intro": {"title": texto_puro(secao("abertura")["titulo"]), "text": ""},
-        "steps": [{"target": f"f2-{p}", "title": texto_puro(secao(f"passo-{p}")["titulo"]),
+        "steps": [{"target": f"f2-{p}", "title": TITULOS_PASSO[p],
                    "text": texto_puro(secao(f"passo-{p}")["corpo"])} for p in ligados],
         "modais": [m["id"] for m in modais],
     }

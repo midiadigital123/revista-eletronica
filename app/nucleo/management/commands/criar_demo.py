@@ -38,6 +38,7 @@ from nucleo.models import (
     Tarefa,
     Template,
 )
+from nucleo.servicos import seed_infografico
 from nucleo.servicos.arquivos import receber_capa
 from nucleo.servicos.cascata import gravar_cortes
 
@@ -118,7 +119,7 @@ def preencher_infograficos(revista, caminho="infograficos/demo-{tipo}-{p}.png"):
     sha = hashlib.sha256(PNG).hexdigest()
     for inf in RevistaInfografico.objects.filter(revista=revista, arquivado_em__isnull=True):
         RevistaInfografico.objects.update_or_create(  # save(): o histórico registra
-            pk=inf.pk, defaults={c: DOCX[c] for c in ("habilidade", "texto_descritor", "texto_habilidades", "texto_progressao")}
+            pk=inf.pk, defaults={c: DOCX[c] for c in seed_infografico.CAMPOS_INF}
         )
         for e in DOCX["etapas"]:
             RevistaInfograficoEtapa.objects.update_or_create(

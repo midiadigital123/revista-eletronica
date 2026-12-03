@@ -24,8 +24,10 @@ DICA_INFOGRAFICO = " ".join(
         "falta a habilidade destacada.",
         "o passo Habilidades está ligado e nenhuma etapa tem código ou texto.",
         "o passo Progressão precisa de pelo menos 2 etapas com marca.",
+        "falta o texto do clique do Descritor.",
         "o passo Habilidades está ligado e falta o texto do clique.",
         "o passo Progressão está ligado e falta o texto do clique.",
+        "o passo Tarefas está ligado e falta o texto do clique.",
         "o passo Tarefas precisa dos 4 itens com imagem.",
         "o passo Tarefas precisa do texto da habilidade nos 4 itens.",  # GO · MT é por nível (D-305)
     )
