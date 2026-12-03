@@ -87,6 +87,9 @@ F2 hoje (branch `integ/f2-gerado`, fases 1 a 4): gerado pelo servidor como SVG a
 infográficos da revista (até dois: Alfa e Outras Etapas), preenchidos no passo "Infográficos" da
 ficha da revista (regra em `nucleo/infografico.py`, D-254). O SVG enviado pelo design saiu (migração
 0024); o impresso vê os textos dos infográficos, sem a imagem dos itens (`f2.textos_impresso`, D-256).
+Um clique, um campo (D-323): o texto de cada modal ❶–❹ e o fechamento das tarefas são campos do infográfico;
+o template F2 tem só `abertura`, os 4 `passo-*` (balão do tour) e `fechamento-alfa`/`-outras`; os títulos dos passos
+são fixos em `models/revista.py::TITULOS_PASSO`.
 Os infográficos de LP e o de MT Alfa (D-311) nascem preenchidos pelo seed dos Word da Pedagógica (`templates_seed/<ano>/infograficos/`,
 `carregar_infograficos` e a cascata, D-298); cada revista edita a sua cópia na ficha. A suíte Django desliga isso
 (`INFOGRAFICOS_DO_SEED`, `nucleo/tests/__init__.py`). Specs em `docs/superpowers/specs/2026-11-06-*.md` (D-227 a D-232), planos das
