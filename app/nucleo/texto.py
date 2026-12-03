@@ -9,6 +9,7 @@ título (texto puro) e o resto é o corpo em Markdown.
 """
 
 import difflib
+import functools
 import re
 from collections import Counter
 import secrets
@@ -246,7 +247,15 @@ def _valor(nome, valores):
 
 def renderizar(corpo, valores):
     """Markdown restrito -> HTML. Os valores entram escapados, depois do markdown-it,
-    então não viram formatação nem são escapados duas vezes."""
+    então não viram formatação nem são escapados duas vezes. Memo (D-322): a saída depende só do corpo e
+    dos valores (como texto) das variáveis que ele usa, e as listas renderizam o mesmo texto em dezenas de revistas."""
+    usados = tuple(sorted({(n, None if valores.get(n) is None else str(valores[n])) for n in VAR.findall(corpo)}))
+    return _renderizar(corpo, usados)
+
+
+@functools.lru_cache(maxsize=4096)  # ponytail: ~1 MB de HTML no pior caso; medir se os textos crescerem muito
+def _renderizar(corpo, usados):
+    valores = dict(usados)
     nomes, nonce = [], secrets.token_hex(8)
     marcador = re.compile(INI + nonce + r"(\d+)" + FIM)
 

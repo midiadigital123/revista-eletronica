@@ -1,0 +1,109 @@
+{% comment %}
+Miolo da aba Lista de Projetos (U7a): a tabela por projeto, a barra e os diálogos das ações em massa, ou o
+vazio. A página inclui no POST recusado (com a seleção); no GET, o HTMX busca isto ao abrir (D-322), porque a situação
+de cada revista resolve a revista inteira. Contexto: urls/ui_projeto.py::_pagina_lista.
+{% endcomment %}{% if linhas %}
+<form method="post" id="massa" class="lote" data-lote{% if acao %} action="{% url 'ui_projeto_massa' ano.ano acao %}"{% endif %}>{% csrf_token %}
+  {% if pode_massa %}<p class="mudo">Marque os parceiros e escolha a ação na barra de baixo. Projetos em edição por outra sessão são pulados e listados.</p>{% endif %}
+  <div class="tabela-rolavel tabela-densa painel-caixa" x-data="tabelaRolavel">
+    <table class="tabela painel-tabela">
+      <thead><tr>
+        <th scope="col" class="fixa painel-revista">{% if pode_massa %}<input type="checkbox" data-todos aria-label="Marcar todos os parceiros">{% endif %}Projeto / revista</th>
+        <th scope="col" class="pj-situacao">Situação</th><th scope="col" class="pj-acoes">Ações</th>
+      </tr></thead>
+      {% for l in linhas %}
+      <tbody>
+        <tr class="painel-grupo"{% if l.marcado %} aria-selected="true"{% endif %}{% if l.editando %} data-pulado{% endif %}>
+          <th scope="rowgroup" class="fixa painel-revista">
+            {% if pode_massa and l.marcar %}<input type="checkbox" name="alvos" value="{{ l.pa.pk }}"{% if l.marcado %} checked{% endif %} id="alvo-{{ l.pa.pk }}" aria-label="Marcar {{ l.pa.parceiro.nome }}">{% endif %}
+            {% if l.projeto %}<a class="painel-grupo-nome" href="{% url 'ui_projeto' l.projeto.pk %}" title="Abrir o projeto">{{ l.projeto.nome }}</a>
+            <span class="painel-grupo-parceiro" title="Parceiro"><span class="sr-only">Parceiro </span>{{ l.pa.parceiro.nome }}</span>
+            {% else %}<span class="painel-grupo-nome">{{ l.pa.parceiro.nome }}</span><span class="painel-grupo-conta">sem projeto</span>{% endif %}
+            <span class="painel-grupo-conta"{% if l.marcar %} data-atual="matriz" data-valor="{{ l.pa.matriz_id|default:'' }}"{% endif %}>{% if l.pa.matriz %}<span class="tag tag-azul" title="Matriz"><span class="sr-only">Matriz </span>{{ l.pa.matriz.nome }}</span>{% else %}<c-badge variante="alerta">sem matriz</c-badge>{% endif %}{% if l.marcar %}<span class="lote-novo" data-novo hidden></span>{% endif %}</span>
+          </th>
+          <td colspan="2">
+            {% if l.projeto.arquivado_em %}<c-badge variante="contorno">Arquivado em {{ l.projeto.arquivado_em|date:"d/m/Y" }}</c-badge>{% endif %}
+            {% if l.editando %}<c-badge variante="alerta" title="O projeto está aberto; a ação em massa não grava nele.">Em edição por {{ l.editando }}: será pulado</c-badge>
+            {% elif l.marcar and not l.ativo %}<c-badge variante="secundario" title="A matriz do parceiro é gravada mesmo sem projeto ativo.">Sem projeto ativo</c-badge>{% endif %}
+          </td>
+        </tr>
+        {% for s in l.revistas %}{% with n=s.faltas|length %}
+        <tr data-revista="{{ s.revista.pk }}">
+          <th scope="row" class="fixa painel-revista painel-sub">
+            <span class="tag tag-lilas" title="{{ s.revista.componente.nome }}">{{ s.revista.componente.codigo }}</span>
+            {% if not s.arquivada %}{% if n %}<span class="contagem" role="img" aria-label="{{ n }} pendência{{ n|pluralize }}" title="{{ n }} pendência{{ n|pluralize }}: {{ s.faltas|join:' ' }}">{{ n }}</span>
+            {% else %}<span class="contagem contagem-ok" role="img" aria-label="Sem pendências" title="Sem pendências"><c-icone nome="check" espessura="2.5" /></span>{% endif %}{% endif %}
+            <a class="link-linha" href="{% url 'ui_revista_editar' ano.ano s.revista.pk %}"><span class="sr-only">{{ l.projeto.nome }} · {{ s.revista.componente.codigo }} · </span>{{ s.revista.componente.nome }}</a>
+          </th>
+          <td>{% if s.arquivada %}<span class="tag tag-apagada">Arquivada</span>{% else %}<span class="tag {{ s.situacao_tag }}">{{ s.situacao }}</span>{% endif %}</td>
+          <td class="pj-acoes">
+            <c-botao-icone icone="abrir-fora" href="{% url 'preview' s.revista.pk %}" target="_blank" rel="noopener" rotulo="Abrir preview de {{ s.revista }} (nova aba)" dica="Abrir preview" />
+            <c-botao-icone icone="baixar" href="{% url 'ui_revista_zip' ano.ano s.revista.pk %}?voltar=lista" rotulo="Baixar zip de {{ s.revista }}" dica="Baixar zip" />
+          </td>
+        </tr>
+{% endwith %}        {% endfor %}
+      </tbody>
+      {% endfor %}
+    </table>
+  </div>
+
+  {% if pode_massa %}
+  <div class="barra-salvar lote-barra">
+    <span class="mudo" data-contador aria-live="polite">{{ marcados }} selecionado(s)</span>
+    {% if pode_matriz %}<button type="button" class="btn btn-outline" data-abrir="dlg-matriz" data-precisa-marca{% if not marcados %} disabled title="Marque ao menos um parceiro"{% endif %}>Atribuir matriz…</button>{% endif %}
+    {% if pode_template %}<button type="button" class="btn btn-outline" data-abrir="dlg-template" data-precisa-marca{% if not marcados %} disabled title="Marque ao menos um parceiro"{% endif %}>Atribuir template…</button>{% endif %}
+  </div>
+
+  {% if pode_matriz %}
+  <c-modal id="dlg-matriz" titulo="Atribuir matriz">
+    <c-slot name="descricao"><p class="mudo">Vale para os parceiros marcados em {{ ano.ano }}. Se alguma revista validada mudar, você confirma antes de gravar.</p></c-slot>
+    <c-campo rotulo="Matriz" para="massa-matriz">
+      <c-select id="massa-matriz" name="matriz" data-previa="matriz">
+        <option value="">Escolha a matriz</option>
+        {% for m in matrizes %}<option value="{{ m.pk }}"{% if escolha.matriz == m.pk|stringformat:"d" %} selected{% endif %}>{{ m.nome }}</option>{% endfor %}
+      </c-select>
+      {% if not matrizes %}<p class="ajuda">Nenhuma matriz em {{ ano.ano }}: cadastre em Matrizes.</p>{% endif %}
+    </c-campo>
+    <c-slot name="rodape">
+      <c-botao variante="outline" data-fechar>Cancelar</c-botao>
+      <c-botao type="submit" formaction="{% url 'ui_projeto_massa' ano.ano 'matriz' %}">Atribuir matriz</c-botao>
+    </c-slot>
+  </c-modal>
+  {% endif %}
+
+  {% if pode_template %}
+  <c-modal id="dlg-template" titulo="Atribuir template">
+    <c-slot name="descricao"><p class="mudo">Vale para as revistas do componente nos parceiros marcados. Fascículo com texto próprio na revista é pulado e listado: troque pela revista.</p></c-slot>
+    {% regroup templates by componente.codigo as por_cc %}
+    <c-campo rotulo="Componente" para="massa-componente">
+      <c-select id="massa-componente" name="componente">
+        <option value="">Escolha o componente</option>
+        {% for c in componentes %}<option value="{{ c.pk }}"{% if escolha.componente == c.pk|stringformat:"d" %} selected{% endif %}>{{ c.codigo }} · {{ c.nome }}</option>{% endfor %}
+      </c-select>
+      {% if not componentes %}<p class="ajuda">Nenhum componente em {{ ano.ano }}: {% if perms.nucleo.add_componente %}<a class="link" href="{% url 'ui_ano' ano.ano %}">cadastre os componentes</a> do ano.{% else %}peça a um administrador para cadastrar os componentes do ano.{% endif %}</p>{% endif %}
+    </c-campo>
+    {% for fasc, campo, escolhido in fasciculos %}
+    <c-campo rotulo="Template {{ fasc }}" para="massa-{{ campo }}">
+      <c-select id="massa-{{ campo }}" name="{{ campo }}">
+        <option value="">Não mudar</option>
+        {% for g in por_cc %}<optgroup label="{{ g.grouper }}">{% for t in g.list %}{% if t.fasciculo == fasc %}<option value="{{ t.pk }}"{% if escolhido == t.pk|stringformat:"d" %} selected{% endif %}>{{ t.nome }}</option>{% endif %}{% endfor %}</optgroup>{% endfor %}
+      </c-select>
+    </c-campo>
+    {% endfor %}
+    <c-slot name="rodape">
+      <c-botao variante="outline" data-fechar>Cancelar</c-botao>
+      <c-botao type="submit" formaction="{% url 'ui_projeto_massa' ano.ano 'template' %}">Atribuir template</c-botao>
+    </c-slot>
+  </c-modal>
+  {% endif %}
+  {% endif %}
+
+  {% if perdem %}{% include "ui/_componentes/impacto.html" with form_id="massa" acao=acao_titulo perdem=perdem %}{% endif %}
+</form>
+{% else %}{% with a=ano.ano|stringformat:"d" %}{% with titulo="Nenhum projeto em "|add:a %}
+{% if perms.nucleo.add_parceiro %}{% url 'cortes' ano.ano as u %}
+{% include "ui/_componentes/vazio.html" with texto="O projeto nasce quando os cortes de um parceiro são lançados. Na aba Cortes, adicione o parceiro (ou use um que já está lá) e lance os cortes dele." url=u|add:"?novo=1" rotulo="Novo projeto" mais=True %}
+{% else %}
+{% include "ui/_componentes/vazio.html" with texto="Cada projeto nasce de um parceiro na aba Cortes, cadastrado pela equipe pedagógica." %}
+{% endif %}{% endwith %}{% endwith %}
+{% endif %}

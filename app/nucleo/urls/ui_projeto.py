@@ -18,6 +18,7 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect
 from django.template.response import TemplateResponse
 from django.urls import path, reverse
+from django.utils.cache import patch_vary_headers
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from nucleo import cortes as regra_cortes
@@ -31,14 +32,14 @@ from nucleo.models import (
 )  # fmt: skip
 from nucleo.models.cadastro import ETAPAS_CANONICAS
 from nucleo.projeto import MAX_CORES, ProjetoForm
-from nucleo.servicos import bloqueio
+from nucleo.servicos import bloqueio, resolver
 from nucleo.servicos import matriz as matrizes
 from nucleo.servicos.etapa_projeto import CriacaoRecusada, criar, desfazer, mecs_por_etapa, pendente, vigente
 from nucleo.servicos.impacto import avisar_perdidos, perdem_validado
 from nucleo.servicos.resolver import valores_das_variaveis
 from nucleo.ui_autosave import Conflito, form_de_um_campo, responder_campo
 from nucleo.ui_autosave import erros as erros_campo
-from nucleo.ui_bloqueio import CAMPO_SESSAO, com_bloqueio
+from nucleo.ui_bloqueio import CAMPO_SESSAO, com_bloqueio, e_htmx
 from nucleo.urls import cortes as aba_cortes
 from nucleo.urls import painel, ui_lotes
 from nucleo.urls import ui_variaveis as aba_variaveis
@@ -96,13 +97,15 @@ def _linhas(ano, usuario):
     editando = lotes.em_edicao([p for p in projetos if not p.arquivado_em], usuario)
     ativos = {p.parceiro_ano_id for p in projetos if not p.arquivado_em}
     linhas, vistos = [], set()
+    with resolver.lote():  # D-322: um painel.linha por revista ativa, com os descritores lidos uma vez
+        celulas = {r.pk: painel.linha(r)["faltas"] for p in projetos if not p.arquivado_em for r in p.revista_set.all() if not r.arquivada_em}
     for p in projetos:
         revistas = []
         for r in p.revista_set.all():
             if r.arquivada_em or p.arquivado_em:
                 revistas.append({"revista": r, "arquivada": True})
             else:
-                cel = painel.linha(r)["faltas"]
+                cel = celulas[r.pk]
                 # Balão = o que falta preparar; Validado e Impresso são etapas, e vão para a Situação.
                 faltas = [c["dica"] for k, c in cel.items() if k not in ("validado", "impresso") and not c["ok"]]
                 situacao = ("Em preparo" if faltas else "Pronta para validar" if not cel["validado"]["ok"]
@@ -119,8 +122,9 @@ def _linhas(ano, usuario):
     return linhas
 
 
-def _pagina_lista(request, ano, *, post=None, acao=None, perdem=()):
-    """A Lista; depois de um envio em massa recusado (erro ou impacto), com a seleção e as escolhas do envio."""
+def _pagina_lista(request, ano, *, post=None, acao=None, perdem=(), parcial=False):
+    """A Lista; depois de um envio em massa recusado (erro ou impacto), com a seleção e as escolhas do envio.
+    `parcial`: só o miolo, que a página pede pelo HTMX ao abrir (D-322)."""
     linhas = _linhas(ano, request.user)
     marcados = set(post.getlist("alvos")) if post else set()
     for l in linhas:
@@ -138,7 +142,7 @@ def _pagina_lista(request, ano, *, post=None, acao=None, perdem=()):
         "fasciculos": [(f, f"template_{f.lower()}", (post or {}).get(f"template_{f.lower()}", "")) for f in Fasciculo.values],
         "acao": acao, "perdem": perdem, "acao_titulo": {"matriz": "Atribuir matriz", "template": "Atribuir template"}.get(acao),
     }  # fmt: skip
-    return TemplateResponse(request, "ui/projeto/lista.html", contexto)
+    return TemplateResponse(request, "ui/parciais/projeto_lista_corpo.html" if parcial else "ui/projeto/lista.html", contexto)
 
 
 @require_GET
@@ -147,7 +151,14 @@ def lista(request, ano):
     """Hub Projetos (U7a), aba Lista: substitui a lista de Revistas e os Lotes (ações em massa)."""
     if not pode_ver(request.user):
         raise PermissionDenied
-    return _pagina_lista(request, get_object_or_404(Ano, ano=ano))
+    ano = get_object_or_404(Ano, ano=ano)
+    if not e_htmx(request):  # D-322: a casca responde na hora; o miolo (cada revista resolvida) vem pelo HTMX
+        contexto = {"ano": ano, "anos": Ano.objects.order_by("-ano"), "secao": "projetos", "aba": "lista", "adiado": True}
+        resposta = TemplateResponse(request, "ui/projeto/lista.html", contexto)
+    else:
+        resposta = _pagina_lista(request, ano, parcial=True)
+    patch_vary_headers(resposta, ["HX-Request"])  # mesma URL, dois corpos: o Voltar não reaproveita o fragmento
+    return resposta
 
 
 @require_POST
