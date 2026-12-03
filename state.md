@@ -7,7 +7,7 @@ Funcionando: a casca da página responde em ~5 ms (4–5 consultas; antes 2,6 s 
 Conferido pelo usuário na 8002 (03/12): "Tudo certo".
 Suíte Django 1165 OK (9 pulados); `makemigrations --check` limpo; `trail check`: 12 falsos positivos por palavras em comum, explicados no commit.
 Conferido pelo usuário também na 8000 (03/12), depois do merge na `main` e do push.
-Quebrado/pendente: nada da K-067. A 8002 e a `e2e-suite` (8040, agora com o `imp-e2e`) ficaram de pé.
+Quebrado/pendente: nada da K-067. A 8002 ficou de pé; a `e2e-suite` (8040) foi derrubada e o volume dela apagado a pedido do usuário (03/12): para os E2E, recriar pelo `docs/e2e.md`.
 
 ## Próxima ação
 <!-- sobrescrever: UMA ação concreta -->
