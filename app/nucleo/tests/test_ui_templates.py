@@ -215,9 +215,9 @@ class EditorSecoesTest(UiBase):
         editaveis = re.findall(r"<textarea[^>]*>(.*?)</textarea>", html, re.S)
         editaveis += re.findall(r'<input(?![^>]*type="hidden")[^>]*value="([^"]*)"', html)
         self.assertTrue(editaveis)
-        self.assertFalse([v for v in editaveis if "## " in v or v.strip() in ("abertura", "passo-descritor", "dlg-descritor")])
+        self.assertFalse([v for v in editaveis if "## " in v or v.strip() in ("abertura", "passo-descritor", "fechamento-alfa")])
         self.assertInHTML('<input type="hidden" name="secao-0-id" value="abertura" data-campo="id">', html)
-        self.assertContains(r, "Diálogo do descritor")
+        self.assertContains(r, "Balão do tour: 1 Descritor")
         self.assertContains(r, 'name="secao-1-titulo"')
         self.assertNotContains(r, "## passo-descritor")  # nem na prévia
 
@@ -225,11 +225,20 @@ class EditorSecoesTest(UiBase):
         r = self.ped.get(self.editar)
         self.assertEqual(tuple(re.findall(r'name="secao-\d+-id" value="([^"]*)"', r.content.decode())), SECOES_F2)
         self.assertNotContains(r, "Adicionar passo")
-        self.assertNotContains(r, 'data-acao="remover"')  # nenhum botão de estrutura: as 10 seções são fixas
+        self.assertNotContains(r, 'data-acao="remover"')  # nenhum botão de estrutura: as 7 seções são fixas
         secoes = [*F2_SECOES, ("passo2", "Passo dois", "Novo.")]
         r = self.ped.post(self.editar, form_secoes(secoes, **{CAMPO_SESSAO: self.sessao()}))
         self.assertEqual(r.status_code, 422)
         self.assertEqual(self.versoes(), 1)
+
+    def test_titulo_dos_passos_e_fixo(self):
+        r = self.ped.get(self.editar)
+        self.assertRegex(r.content.decode(), r'<input[^>]*id="titulo-passo-tarefas"[^>]*readonly')
+        self.assertNotRegex(r.content.decode(), r'<input[^>]*id="titulo-abertura"[^>]*readonly')
+        secoes = [(i, "Outro título" if i.startswith("passo-") else t, c) for i, t, c in F2_SECOES]
+        r = self.ped.post(self.editar, form_secoes(secoes, nome="Outro", **{CAMPO_SESSAO: self.sessao()}))
+        self.assertRedirects(r, self.editar, fetch_redirect_response=False)
+        self.assertEqual(self.versoes(), 1)  # o título enviado não vale: o texto não mudou
 
     def test_texto_igual_pelas_secoes_salva_so_o_nome(self):
         r = self.ped.post(self.editar, form_secoes(F2_SECOES, nome="Outro", **{CAMPO_SESSAO: self.sessao()}))
@@ -237,7 +246,7 @@ class EditorSecoesTest(UiBase):
         self.assertEqual(self.versoes(), 1)
 
     def test_erro_de_validacao_aparece_na_secao_certa(self):
-        secoes = [("abertura", "", "Bem-vindo."), ("passo-descritor", "Descritor", ""), ("dlg-descritor", "Descritor", "Oi {{x}}.")]
+        secoes = [("abertura", "", "Bem-vindo."), ("passo-descritor", "Descritor", ""), ("fechamento-alfa", "Fim", "Oi {{x}}.")]
         r = self.ped.post(self.editar, form_secoes(secoes, **{CAMPO_SESSAO: self.sessao()}))
         self.assertEqual(r.status_code, 200)
         self.assertTemplateUsed(r, "ui/templates/editar.html")
@@ -246,7 +255,7 @@ class EditorSecoesTest(UiBase):
         self.assertIn("falta o título", erros_da_secao(html, "abertura"))
         self.assertNotIn("corpo vazio", erros_da_secao(html, "abertura"))  # o corpo não subiu para o título
         self.assertIn("corpo vazio", erros_da_secao(html, "passo-descritor"))
-        self.assertIn("{{x}}", erros_da_secao(html, "dlg-descritor"))
+        self.assertIn("{{x}}", erros_da_secao(html, "fechamento-alfa"))
         self.assertNotIn("{{x}}", erros_da_secao(html, "passo-descritor"))
         self.assertRegex(html, r'<input[^>]*id="titulo-abertura"[^>]*aria-invalid="true"')
         self.assertRegex(html, r'<textarea[^>]*id="corpo-passo-descritor"[^>]*aria-invalid="true"')
@@ -267,7 +276,7 @@ class EditorSecoesTest(UiBase):
         r = self.ped.get(self.editar)
         html = r.content.decode()
         self.assertRegex(html, r'<section class="tpl-secao" id="secao-abertura"(?![^>]*hidden)[^>]*>')
-        for n, id_ in ((1, "passo-descritor"), (5, "dlg-descritor")):
+        for n, id_ in ((1, "passo-descritor"), (5, "fechamento-alfa")):
             self.assertRegex(html, rf'<section class="tpl-secao" id="secao-{id_}"[^>]*hidden')
             self.assertContains(r, f'name="secao-{n}-corpo"')
         self.assertRegex(html, r'<a href="#secao-abertura"[^>]*aria-current="true"')
@@ -275,14 +284,14 @@ class EditorSecoesTest(UiBase):
         self.assertRegex(html, r'<section class="secao" data-previa="abertura">')  # a prévia filtra pela ativa
 
     def test_erro_abre_a_primeira_secao_com_erro(self):
-        secoes = [F2_SECOES[0], ("passo-descritor", "Descritor", ""), ("dlg-descritor", "Descritor", "Oi {{x}}.")]
+        secoes = [F2_SECOES[0], ("passo-descritor", "Descritor", ""), ("fechamento-alfa", "Fim", "Oi {{x}}.")]
         r = self.ped.post(self.editar, form_secoes(secoes, **{CAMPO_SESSAO: self.sessao()}))
         html = r.content.decode()
         self.assertRegex(html, r'<section class="tpl-secao" id="secao-passo-descritor"(?![^>]*hidden)[^>]*>')
         self.assertRegex(html, r'<section class="tpl-secao" id="secao-abertura"[^>]*hidden')
-        self.assertRegex(html, r'<section class="tpl-secao" id="secao-dlg-descritor"[^>]*hidden')
+        self.assertRegex(html, r'<section class="tpl-secao" id="secao-fechamento-alfa"[^>]*hidden')
         self.assertRegex(html, r'(?s)<a href="#secao-passo-descritor"[^>]*aria-current="true".*?1 erro')  # o índice segue com o status
-        self.assertRegex(html, r'(?s)<a href="#secao-dlg-descritor"[^>]*>.*?1 erro')
+        self.assertRegex(html, r'(?s)<a href="#secao-fechamento-alfa"[^>]*>.*?1 erro')
 
     def test_previa_por_secoes_tem_indice_e_erros_oob(self):
         url = reverse("ui_templates_previa", args=[self.tpl.pk])

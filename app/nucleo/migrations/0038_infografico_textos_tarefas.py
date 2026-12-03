@@ -38,6 +38,12 @@ def montar(antes, blocos):
     return antes + "\n".join(f"## {i}\n{t}\n" + (f"\n{c}\n" if c else "") for i, (t, c) in blocos.items())
 
 
+def sem_dialogos(texto):
+    """Texto do template F2 sem as 4 seções e com os títulos fixos nos passo-* (o seed sai daqui)."""
+    antes, blocos = secoes(texto)
+    return montar(antes, {i: (TITULOS.get(i, t), c) for i, (t, c) in blocos.items() if i not in SAEM})
+
+
 def frente(apps, schema_editor):
     Template = apps.get_model("nucleo", "Template")
     TemplateVersao = apps.get_model("nucleo", "TemplateVersao")
@@ -70,10 +76,9 @@ def frente(apps, schema_editor):
         ultima = atual(template.pk)
         if ultima is None:
             continue
-        antes, blocos = secoes(ultima.texto)
-        novo = {i: (TITULOS.get(i, t), c) for i, (t, c) in blocos.items() if i not in SAEM}
-        if novo != blocos:  # idempotente
-            TemplateVersao.objects.create(template=template, numero=ultima.numero + 1, texto=montar(antes, novo))
+        novo = sem_dialogos(ultima.texto)
+        if secoes(novo) != secoes(ultima.texto):  # idempotente; só a forma (espaços) não conta
+            TemplateVersao.objects.create(template=template, numero=ultima.numero + 1, texto=novo)
 
     # 3. Cópias das seções que saíram.
     RevistaSecao.objects.filter(revista_fasciculo__fasciculo="F2", secao__in=SAEM).delete()

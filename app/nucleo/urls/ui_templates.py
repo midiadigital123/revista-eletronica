@@ -42,7 +42,7 @@ from nucleo.servicos.arquivos import ATIVIDADES_MAX, receber_atividades, remover
 from nucleo.servicos.resolver import versao_atual
 from nucleo.templates_texto import (
     assinar, assinatura, com_uso, criar_versao, form_para_corpo, id_permitido, impacto, ler_assinatura,
-    previa_secoes, rotulo, secoes_para_form,
+    previa_secoes, rotulo, secoes_para_form, titulo_fixo,
 )  # fmt: skip
 from nucleo.texto import SECOES, TEXTO_MAX
 from nucleo.ui_bloqueio import com_bloqueio
@@ -252,7 +252,8 @@ def secoes_do_post(post, fasciculo):
         id_ = post[f"secao-{n}-id"]
         if not id_permitido(id_, fasciculo):
             raise IdInvalido(id_)
-        titulo = " ".join(post.get(f"secao-{n}-titulo", "").splitlines())  # campo de uma linha
+        # campo de uma linha; o dos passo-* do F2 é fixo (D-323) e o servidor não aceita outro
+        titulo = titulo_fixo(id_) or " ".join(post.get(f"secao-{n}-titulo", "").splitlines())
         secoes.append({"id": id_, "titulo": titulo, "corpo": post.get(f"secao-{n}-corpo", "").replace("\r\n", "\n")})
     return secoes
 
@@ -273,6 +274,7 @@ def _contexto_secoes(tpl, secoes):
     fixas = SECOES[tpl.fasciculo]
     for s in secoes:
         s["rotulo"], s["removivel"], s["erros"] = rotulo(s["id"]), s["id"] not in fixas, por_secao[s["id"]]
+        s["titulo_fixo"] = bool(titulo_fixo(s["id"]))
         s["erro_titulo"] = any(campo == "titulo" for _, campo in s["erros"])
         s["erro_corpo"] = any(campo == "corpo" for _, campo in s["erros"])
     return {"secoes": secoes, "previa_html": html, "previa_erros": erros}
