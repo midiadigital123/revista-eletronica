@@ -1,7 +1,7 @@
 # D-323: um clique do F2, um campo do infográfico; títulos dos passos fixos no código.
 # Regra congelada: não importa nucleo.texto nem nucleo.servicos.
 #   1. por infográfico, com a seção efetiva do F2 da revista (cópia da revista, ou a versão atual do template):
-#      - texto_descritor: se ainda não começa com o dlg-descritor efetivo, recebe "dlg-descritor\n\ncampo" (o leitor vê
+#      - texto_descritor: se ainda não começa com o dlg-descritor efetivo (comparando só as palavras), recebe "dlg-descritor\n\ncampo" (o leitor vê
 #        o mesmo modal de antes; nos seeds o campo já tinha o texto inteiro e fica como está, sem a repetição);
 #      - texto_tarefas recebe o dlg-tarefas; texto_fechamento_tarefas, o tarefas-fechamento-<tipo>. Só campo vazio.
 #      Também em revista arquivada: a foto de arquivamento guarda o que ela mostrava.
@@ -38,6 +38,11 @@ def montar(antes, blocos):
     return antes + "\n".join(f"## {i}\n{t}\n" + (f"\n{c}\n" if c else "") for i, (t, c) in blocos.items())
 
 
+def _norm(texto):
+    """Só as palavras: a ficha grava \r\n e o template sai normalizado; espaço diferente não é texto novo."""
+    return " ".join(texto.split())
+
+
 def sem_dialogos(texto):
     """Texto do template F2 sem as 4 seções e com os títulos fixos nos passo-* (o seed sai daqui)."""
     antes, blocos = secoes(texto)
@@ -63,8 +68,10 @@ def frente(apps, schema_editor):
         efetivas = {i: c for i, (_, c) in secoes(versao.texto)[1].items()}
         efetivas.update({c.secao: c.texto.strip() for c in RevistaSecao.objects.filter(revista_fasciculo=rf)})
         dlg, campo = efetivas.get("dlg-descritor", ""), inf.texto_descritor.strip()
-        if dlg and not campo.startswith(dlg):
+        if dlg and not _norm(campo).startswith(_norm(dlg)):
             inf.texto_descritor = f"{dlg}\n\n{campo}" if campo else dlg
+            if campo:  # conferir à mão: o modal ❶ continua o de antes, agora todo no campo
+                print(f"\n  0038: infográfico {inf.pk} (revista {inf.revista_id}) recebeu o dlg-descritor antes do texto")
         if not inf.texto_tarefas.strip():
             inf.texto_tarefas = efetivas.get("dlg-tarefas", "")
         if not inf.texto_fechamento_tarefas.strip():

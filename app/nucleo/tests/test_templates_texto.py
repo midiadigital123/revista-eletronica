@@ -612,6 +612,24 @@ class Migracao0038Test(TestCase):
         self.inf.refresh_from_db()
         self.assertEqual(self.inf.texto_descritor, "Genérico.\n\nEspecífico.")
 
+    def test_campo_com_crlf_que_ja_comeca_com_o_dialogo_fica(self):
+        # A ficha grava \r\n; o template sai normalizado. Sem normalizar os dois lados, o ❶ duplicava (revisão final).
+        TemplateVersao.objects.create(
+            template=self.tpl, numero=3, texto=self.ANTES.replace("Genérico.", "Genérico.\n\nSegundo.")
+        )
+        campo = "Genérico.\r\n\r\nSegundo.\r\n\r\nEspecífico."
+        RevistaInfografico.objects.filter(pk=self.inf.pk).update(texto_descritor=campo)
+        self.migrar()
+        self.inf.refresh_from_db()
+        self.assertEqual(self.inf.texto_descritor, campo)
+
+    def test_campo_com_espacos_diferentes_do_template_fica(self):
+        campo = "Genérico. \n\n\nEspecífico."  # o template diz "Genérico."; espaço sobrando não é texto novo
+        RevistaInfografico.objects.filter(pk=self.inf.pk).update(texto_descritor=campo)
+        self.migrar()
+        self.inf.refresh_from_db()
+        self.assertEqual(self.inf.texto_descritor, campo)
+
     def test_campo_vazio_recebe_so_o_dialogo(self):
         RevistaInfografico.objects.filter(pk=self.inf.pk).update(texto_descritor="")
         self.migrar()
