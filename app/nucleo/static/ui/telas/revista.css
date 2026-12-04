@@ -58,13 +58,19 @@
 
 /* Infográficos (fase 3 do F2): um card por infográfico. Passo desligado esconde o bloco dele; a grade
    serve às Habilidades e à Progressão, e só some com as duas desligadas. */
-.inf-cab { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
-.inf-cab h3 { font-size: 1rem; font-weight: 600; }
+/* D-324: cartão recolhível (<details>, fechado ao abrir). O summary é o título (sem flex: some o marcador ▸);
+   a prévia fica fora dele, no canto do cartão, visível com o cartão fechado. */
+.inf-card { position: relative; }
+.inf-previa { position: absolute; top: 1.25rem; right: 1.5rem; }
+.inf-cab { cursor: pointer; padding-right: 9rem; }
+.inf-cab h3 { display: inline; font-size: 1rem; font-weight: 600; }
+.inf-cab:hover h3 { text-decoration: underline; text-underline-offset: 4px; }
+.inf-corpo { display: flex; flex-direction: column; gap: 1.5rem; margin-top: 1.5rem; }
 .inf-passos { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; }
 .inf-passos legend { float: left; margin-right: 0.25rem; }
 /* D-323: um bloco por passo, na ordem do tour, separados por uma linha; o número é o do passo da ficha. */
 .inf-bloco { display: flex; flex-direction: column; gap: 0.75rem; }
-.inf-card > .inf-bloco { padding-top: 1rem; border-top: 1px solid var(--border); }
+.inf-corpo > .inf-bloco { padding-top: 1rem; border-top: 1px solid var(--border); }
 .inf-bloco-titulo { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9375rem; font-weight: 600; }
 .inf-card:has([data-passo=habilidades]:not(:checked)) [data-bloco=habilidades],
 .inf-card:has([data-passo=progressao]:not(:checked)) [data-bloco=progressao],

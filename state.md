@@ -2,13 +2,13 @@
 
 ## Estado atual
 <!-- sobrescrever a cada atualização -->
-K-068 (D-323) concluída: `integ/f2-textos-cliques` mesclada na `main` (`d6a9939`) com o "ok" do usuário, sem push.
-Funcionando: 8000 migrada (0038): 66 revistas resolvem, nenhum ❶ duplicado, 120 infográficos com o texto do ❹; modal de cada clique só com o campo do infográfico; ficha em 4 blocos; template F2 com 7 seções e títulos fixos.
-Quebrado/pendente: E2E ajustado e não rodado (sem credencial de admin no ambiente); M-4 (pendência do Descritor em revista sem template F2/seed) pede decisão; revistas com F2 precisam ser validadas de novo; push da `main` aguarda o usuário.
+K-069 (D-324) concluída: `integ/inf-recolhivel` mesclada na `main` com o "ok" do usuário, sem push; 8000 atualizada.
+Funcionando: os 2 cartões do passo Infográficos vêm fechados, abrem juntos e independentes; "Abrir prévia" visível fechado; enviar imagem de tarefa não fecha o cartão. Suíte 1179 OK; E2E `infografico` e `revista-textos` 10/10.
+Quebrado/pendente: push da `main` aguarda o usuário; worktree `../revista-express-recolhivel` e a stack dela (8003) ainda de pé. Da K-068 seguem: M-4 pede decisão; revistas com F2 precisam ser validadas de novo.
 
 ## Próxima ação
 <!-- sobrescrever: UMA ação concreta -->
-Usuário: abrir a prévia F2 de uma revista LP na 8000 e clicar no + do Descritor (texto uma vez só).
+Usuário: abrir uma revista LP na 8000 e conferir os cartões fechados no passo Infográficos.
 
 ## Plano
 <!-- plano completo: plans/revista-express-django.md -->
@@ -2633,6 +2633,14 @@ Ver `kanban.md` (skill `kanban`; S01–S18 e fases do F2 migrados para cards em 
 - **Arquivos afetados:** `models/revista.py`, migração 0038, `texto.py`, `templates_texto.py`, `servicos/f2.py`, `servicos/html.py`, `servicos/resolver.py`, `servicos/pendencias.py`, `servicos/seed_infografico.py`, `nucleo/infografico.py`, `urls/ui_revista.py`, `templates/ui/parciais/revista_infograficos.html`, seeds, `scripts/docx_infografico.py`, docs.
 - **Status:** ativa
 
+### D-324 — Cartões de infográfico recolhíveis, fechados ao abrir a página (2026-12-04 10:00)
+- **Contexto:** pedido do usuário em 04/12 (print do cartão Alfa): o passo Infográficos tem até 2 cartões longos (4 blocos, grade de 12 etapas, 4 tarefas com imagem) e a rolagem fica enorme.
+- **Decisão:** cada cartão ganha um `<details class="inf-recolher" id="inf-<pk>-recolher">` nativo, sem `open` (fechado ao carregar) e sem `name` (os dois podem ficar abertos). O título vira o `<summary>`; "Abrir prévia" fica fora do summary (link dentro de botão é inválido), posicionado por CSS no canto e visível com o cartão fechado. O `trocar()` do autosave copia o `open` dos `<details id>` para o HTML novo, para o envio de imagem (que redesenha `#infograficos`) não fechar o cartão. O estado aberto não persiste: recarregar = fechado (pedido do usuário).
+- **Motivo:** divulgação progressiva com o controle nativo (teclado, Ctrl+F abre o details) e o padrão "Recolhível" do design system; regra do `trocar` genérica, serve a qualquer `<details id>` redesenhado.
+- **Descartadas:** acordeão exclusivo (`name`) — o usuário quer os dois abertos; abrir/fechar com Alpine — JS a mais para o que o HTML faz; guardar o estado em `localStorage` — o usuário pediu fechado ao carregar.
+- **Arquivos afetados:** `templates/ui/parciais/revista_infograficos.html`, `static/ui/telas/revista.css`, `static/ui/componentes/autosave.js`, `tests/test_ui_revista.py`, `e2e/tests/infografico.spec.ts`, `e2e/tests/helpers.ts`, `docs/telas/design-system.md`.
+- **Status:** ativa
+
 ## Perguntas em aberto
 - [x] (respondida em 30/11: ficam só na linha de comando) (30/11, D-320) `exportar_banco`, `limpar_banco` e `preencher_banco` sem controle na tela B (regra D-189/D-210). A exceção à D-189/D-210 está aprovada pelo usuário.
 - [x] (respondida em 30/11: o parágrafo do 3º ano está correto) (30/11, D-317) O "Agora é com você" de MT Outras Etapas veio igual ao do Alfa: cita "estudantes do 3º ano" e "Referencial Curricular da Rede" (o texto antigo dizia "referencial curricular do estado"). Confirmar que é isso mesmo — depende de: Pedagógica
@@ -3426,3 +3434,10 @@ Ver `kanban.md` (skill `kanban`; S01–S18 e fases do F2 migrados para cards em 
 ### 2026-11-30 19:00
 - K-065: pedido de dois comandos (limpar e preencher o banco sem usuários) virou três (D-320): `exportar_banco`, `limpar_banco`, `preencher_banco` (.zip ou `--seeds`), a pedido do usuário "os dois jeitos". Worktree `../revista-express-trabalho`, branches `feat/portar-banco` e `integ/portar-banco`.
 - Conferido com dados reais: exportar da 8002 e preencher num banco novo (stack `portar-vazio`, já apagada) deu contagem idêntica; o banco da 8002 recebeu a migração 0037. `limpar_banco` não foi rodado fora dos testes: `app/media` é a mesma pasta nas duas stacks.
+
+### 2026-12-04 10:00
+- K-069 (D-324): cartões de infográfico recolhíveis pelo plano `docs/superpowers/plans/2026-12-04-infografico-recolhivel.md`. Worktree `../revista-express-recolhivel` (porta 8003), porque a `../revista-express-trabalho` está com a sessão de `feat/rotulo-tour`.
+- Stack da worktree preparada para o E2E (migrate, `criar_demo`, ano 2025, superusuário `e2e` descartável; senha só no scratchpad). E2E `infografico` e `revista-textos`: 10/10. Sem a linha nova do `trocar`, o E2E falha (conferido).
+- O E2E da D-323 (não rodado na K-068) contava o h4 "Referencial por etapa" como bloco; seletor trocado para `h4.inf-bloco-titulo`.
+- `trail check`: 7 avisos, todos coincidência de palavras (justificativa no commit `53541bc`).
+- "Está excelente!": o usuário aprovou e pediu commit, merge na `main` e atualizar a 8000. Mesclada na `main` sem push; a 8000 monta o `app/` da worktree da `main`, sem migração nova.

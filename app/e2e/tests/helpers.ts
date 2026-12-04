@@ -110,8 +110,16 @@ export async function salvarInfografico(page: Page, acao: () => Promise<unknown>
   await expect(page.locator("[data-status-salvo]").getByText(/Salvo às \d/)).toBeVisible();
 }
 
+/** Abre o cartão do infográfico (.inf-card), que vem fechado ao carregar (D-324); aberto, não mexe. */
+export async function abrirCartao(cartao: Locator) {
+  const recolher = cartao.locator("details.inf-recolher");
+  if ((await recolher.getAttribute("open")) === null) await recolher.locator("> summary").click();
+  await expect(recolher).toHaveAttribute("open", "");
+}
+
 /** O mínimo para o `cartao` (.inf-card) não ter pendência: os 3 passos desligados e a habilidade. */
 export async function infograficoMinimo(page: Page, cartao: Locator) {
+  await abrirCartao(cartao);
   for (const passo of ["Habilidades", "Progressão", "Tarefas"]) {
     await salvarInfografico(page, () => cartao.getByLabel(passo, { exact: true }).uncheck());
   }

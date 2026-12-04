@@ -7,7 +7,7 @@
 // apaga tudo no fim (D-224). LP nasce preenchido pelo seed dos Word (D-298): cada valor gravado aqui difere do
 // seed, porque o autosave só grava o que muda.
 import { expect, test } from "@playwright/test";
-import { CAPA, alpinePronto, entrar, fichaComTemplates, infograficoMinimo, liberarBloqueio, preencher, salvarInfografico } from "./helpers";
+import { CAPA, abrirCartao, alpinePronto, entrar, fichaComTemplates, infograficoMinimo, liberarBloqueio, preencher, salvarInfografico } from "./helpers";
 
 const QUINTO = "5º ano do Ensino Fundamental";
 // Títulos fixos dos passos (models/revista.py::TITULOS_PASSO, D-323).
@@ -26,13 +26,24 @@ test("infográficos: 2 cartões, Outras Etapas inteiro, prévia com tour e image
   await expect(cartoes.locator("h3")).toHaveText(["Avaliação e Currículo – Alfa", "Avaliação e Currículo – Outras Etapas"]);
   const outras = cartoes.nth(1);
 
+  // D-324: os dois cartões vêm fechados (título e prévia à vista) e abrem juntos, sem um fechar o outro.
+  const recolher = cartoes.locator("details.inf-recolher");
+  await expect(recolher).toHaveCount(2);
+  for (const r of await recolher.all()) await expect(r).not.toHaveAttribute("open");
+  await expect(outras.getByLabel("Habilidade destacada", { exact: true })).toBeHidden();
+  await expect(cartoes.getByRole("link", { name: /Abrir prévia/ })).toHaveCount(2);
+  for (const link of await cartoes.getByRole("link", { name: /Abrir prévia/ }).all()) await expect(link).toBeVisible();
+  await abrirCartao(cartoes.nth(0));
+  await abrirCartao(outras);
+  await expect(cartoes.nth(0).locator("details.inf-recolher")).toHaveAttribute("open", "");
+
   // 1. Alfa no mínimo.
   await infograficoMinimo(page, cartoes.nth(0));
 
   // 2. Outras Etapas inteiro: habilidade e os 3 textos, a grade (2 marcas, código e texto) e os 4 itens.
   // D-323: um bloco por passo, na ordem do tour; cada bloco tem o seu "Texto do botão +".
   await salvar(() => preencher(outras.getByLabel("Habilidade destacada", { exact: true }), "Habilidade E2E das outras etapas."));
-  const blocos = outras.locator("section.inf-bloco h4");
+  const blocos = outras.locator("h4.inf-bloco-titulo"); // o h4 da grade (Referencial por etapa) não é bloco
   await expect(blocos).toHaveText([DESCRITOR, HABILIDADES, PROGRESSAO, TAREFAS].map((t, i) => `${i + 1} ${t}`));
   for (const [bloco, valor] of [
     [DESCRITOR, "Descritor E2E."],
@@ -59,6 +70,7 @@ test("infográficos: 2 cartões, Outras Etapas inteiro, prévia com tour e image
     const tarefa = outras.getByRole("group", { name: `Tarefa ${n}`, exact: true });
     await salvar(() => tarefa.locator("input[type=file]").setInputFiles({ ...CAPA, name: `item-${n}.png` }));
     await expect(tarefa.locator("img.inf-miniatura")).toBeVisible(); // a imagem troca o passo inteiro
+    await expect(outras.locator("details.inf-recolher")).toHaveAttribute("open", ""); // D-324: a troca não fecha o cartão
     await salvar(() => tarefa.getByLabel("Etapa", { exact: true }).selectOption("1EF")); // o seed não usa 1EF: muda e grava
     await salvar(() => preencher(tarefa.getByLabel("Descritor", { exact: true }), `D0${n}`));
   }
@@ -104,6 +116,7 @@ test("infográficos: 2 cartões, Outras Etapas inteiro, prévia com tour e image
   // 5. Desligar "Progressão" na ficha: o bloco e o passo saem da prévia.
   await page.goto(`/ui/revista/2026/${revista}/`);
   await alpinePronto(page);
+  await abrirCartao(outras); // recarregar fecha os cartões (D-324)
   await salvar(() => outras.getByLabel("Progressão", { exact: true }).uncheck());
   await expect(situacao).toContainText("5 de 6 prontos");
   await liberarBloqueio(page);
@@ -128,6 +141,7 @@ test("infográfico de MT: tarefas por nível com o texto da habilidade", async (
   const { revista } = await fichaComTemplates(page, "Infográfico MT", ["5EF MT"], "Demonstração", "MT");
   const cartao = page.locator(".inf-card").first();
   await expect(cartao.locator("h3")).toHaveText("Avaliação e Currículo – Outras Etapas");
+  await abrirCartao(cartao);
   const tarefa1 = cartao.getByRole("group", { name: "Tarefa 1", exact: true });
   await expect(tarefa1.getByLabel("Etapa", { exact: true })).toHaveCount(0);
   await expect(tarefa1.getByLabel("Descritor", { exact: true })).toHaveCount(0);

@@ -104,7 +104,7 @@ Cores fora dos tokens só onde o admin/preview já fixou: faixa vermelha `#b0002
 | Link da linha | nome na 1ª coluna que abre o item (painel, matrizes, templates, revistas, variáveis) | `a.link-linha` (sublinhado discreto que escurece no hover) |
 | Link de texto | link no meio de uma frase ("usado por 2", "Limpar", "O que mudou") | `a.link` |
 | Voltar | detalhe → lista de cima | `a.mudo.voltar` "‹ Lista" acima do `.pagina-cab` (matriz, MEC, template, Ano). Com dois níveis (projeto, revista): `nav.mudo.voltar.pj-trilha` com o mesmo "‹" (`aria-hidden`) antes do 1º link |
-| Recolhível | conteúdo secundário longo (diff do validar, legenda das variáveis) | `<details class="recolhivel"><summary>…</summary>…</details>` |
+| Recolhível | conteúdo secundário longo (diff do validar, legenda das variáveis) | `<details class="recolhivel"><summary>…</summary>…</details>`; cartão longo (infográfico da ficha, D-324): `<details class="inf-recolher" id=…>` fechado ao abrir a página, sem `name` (vários abertos), ação do cartão fora do `summary`; o `trocar` do autosave preserva o `open` dos `<details id>` redesenhados |
 | Caixa de erro | lista de pendências/erros dentro de um card (pendências da revista, prévia do template) | `.caixa-erro` com `<ul>` |
 | Só leitura nativo | form inteiro sem permissão | `<fieldset disabled>`: os campos ganham o fundo de só leitura |
 | Modal com form | o HTMX troca o form inteiro do modal | `<dialog class="dialogo"><form>…</form></dialog>` (o `form` vira a coluna do modal) |
