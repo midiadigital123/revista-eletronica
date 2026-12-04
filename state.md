@@ -5,6 +5,7 @@
 K-071 (D-326, M-4) concluída: mesclada na `main` a pedido do usuário e publicada (push).
 Funcionando: ano sem seed de infográfico usa o seed do ano anterior mais recente, inteiro (`seed_infografico.pasta`); 2026 segue com o próprio seed. Suíte 1181 OK.
 Quebrado/pendente: da K-068 segue: revistas com F2 precisam ser validadas de novo.
+Worktree `../revista-express-trabalho` sem branch (detached na `main`), pronta para a próxima tarefa.
 
 ## Próxima ação
 <!-- sobrescrever: UMA ação concreta -->
@@ -3470,3 +3471,4 @@ Ver `kanban.md` (skill `kanban`; S01–S18 e fases do F2 migrados para cards em 
 - M-4 decidida pelo usuário (D-326): ano sem seed usa o seed do ano anterior mais recente, inteiro. Branches `feat/inf-seed-anterior` e `integ/inf-seed-anterior` (da `main`), worktree `../revista-express-trabalho`.
 - TDD: 2 testes falharam antes e passaram depois; suíte 1181 OK; `trail check` só com coincidências de palavras na doc e no `state.md`.
 - "commita, mescla e push": K-071 commitada, mesclada `feat` → `integ` → `main` e publicada.
+- "limpa as branches da K-070 e K-071": apagadas `feat/` e `integ/rotulo-tour` e `feat/` e `integ/inf-seed-anterior` (todas mescladas na `main`, nunca publicadas); a worktree de trabalho ficou detached na `main`. Este registro saiu por `feat/` → `integ/registro-limpeza`, também apagadas depois do merge.
