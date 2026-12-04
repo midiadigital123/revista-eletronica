@@ -21,8 +21,8 @@ SEED = settings.BASE_DIR / "templates_seed" / "2026"
 
 class SecoesF2Test(SimpleTestCase):
     def test_rotulos_do_f2(self):
-        self.assertEqual(rotulo("passo-tarefas"), "Balão do tour: 4 Tarefas")
-        self.assertEqual(rotulo("passo-descritor"), "Balão do tour: 1 Descritor")
+        self.assertEqual(rotulo("passo-tarefas"), "Texto do tour: 4 Tarefas")
+        self.assertEqual(rotulo("passo-descritor"), "Texto do tour: 1 Descritor")
         self.assertEqual(rotulo("fechamento-alfa"), "Agora é com você (Alfa)")
         self.assertEqual(rotulo("fechamento"), "Fechamento")
         self.assertEqual(texto.SECOES_F2, ("abertura", "passo-descritor", "passo-habilidades", "passo-progressao",
