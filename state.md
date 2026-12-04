@@ -2,9 +2,9 @@
 
 ## Estado atual
 <!-- sobrescrever a cada atualização -->
-K-070 (D-325) concluída: rótulo "Texto do tour: N …" mesclado na `main` com o pedido do usuário, sem push; suíte 1179 OK.
+K-070 (D-325) concluída: rótulo "Texto do tour: N …" mesclado na `main` com o pedido do usuário e publicado (push `7ad8256`); suíte 1179 OK; 8000 reiniciada.
 Funcionando: índice do editor F2 e ficha do infográfico mostram "Texto do tour: 1 Descritor" … "4 Tarefas"; cartões de infográfico recolhíveis (K-069) seguem na `main`.
-Quebrado/pendente: E2E `templates-editor` ajustado, não rodado; push da `main` aguarda o usuário. Da K-068 seguem: M-4 pede decisão; revistas com F2 precisam ser validadas de novo.
+Quebrado/pendente: E2E `templates-editor` ajustado, não rodado. Da K-068 seguem: M-4 pede decisão; revistas com F2 precisam ser validadas de novo.
 
 ## Próxima ação
 <!-- sobrescrever: UMA ação concreta -->
@@ -3454,3 +3454,4 @@ Ver `kanban.md` (skill `kanban`; S01–S18 e fases do F2 migrados para cards em 
 ### 2026-12-04 09:00 (sessão paralela, worktree `../revista-express-trabalho`)
 - K-070 (D-325): "Balão do tour:" → "Texto do tour:" nos rótulos das seções `passo-*`. Branches `feat/rotulo-tour` e `integ/rotulo-tour`. Nasceu como K-069/D-324, renumerada porque esses números ficaram com os cartões recolhíveis (já na `main`).
 - Commit e merge na `main` a pedido do usuário ("commite e mergeie com a main essas mudanças"); `main` trazida para a branch antes, sem conflito no código.
+- "push": `main` publicada (`01c77d0..7ad8256`); 8000 reiniciada com o rótulo novo.
