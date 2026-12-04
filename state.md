@@ -2,13 +2,13 @@
 
 ## Estado atual
 <!-- sobrescrever a cada atualização -->
-K-069 (D-324) concluída: `integ/inf-recolhivel` mesclada na `main` com o "ok" do usuário e publicada (push); 8000 atualizada.
-Funcionando: os 2 cartões do passo Infográficos vêm fechados, abrem juntos e independentes; "Abrir prévia" visível fechado; enviar imagem de tarefa não fecha o cartão. Suíte 1179 OK; E2E `infografico` e `revista-textos` 10/10.
-Quebrado/pendente: da K-068 seguem: M-4 pede decisão; revistas com F2 precisam ser validadas de novo.
+K-070 (D-325) concluída: rótulo "Texto do tour: N …" mesclado na `main` com o pedido do usuário, sem push; suíte 1179 OK.
+Funcionando: índice do editor F2 e ficha do infográfico mostram "Texto do tour: 1 Descritor" … "4 Tarefas"; cartões de infográfico recolhíveis (K-069) seguem na `main`.
+Quebrado/pendente: E2E `templates-editor` ajustado, não rodado; push da `main` aguarda o usuário. Da K-068 seguem: M-4 pede decisão; revistas com F2 precisam ser validadas de novo.
 
 ## Próxima ação
 <!-- sobrescrever: UMA ação concreta -->
-Usuário: abrir uma revista LP na 8000 e conferir os cartões fechados no passo Infográficos.
+Usuário: abrir Templates → template F2 na 8000 e conferir "Texto do tour: 1 Descritor" no índice.
 
 ## Plano
 <!-- plano completo: plans/revista-express-django.md -->
@@ -2641,6 +2641,14 @@ Ver `kanban.md` (skill `kanban`; S01–S18 e fases do F2 migrados para cards em 
 - **Arquivos afetados:** `templates/ui/parciais/revista_infograficos.html`, `static/ui/telas/revista.css`, `static/ui/componentes/autosave.js`, `tests/test_ui_revista.py`, `e2e/tests/infografico.spec.ts`, `e2e/tests/helpers.ts`, `docs/telas/design-system.md`.
 - **Status:** ativa
 
+### D-325 — Rótulo das seções do balão: "Texto do tour:" (2026-12-04 09:00)
+- **Contexto:** o índice do editor de templates F2 e a ficha do infográfico ("Do template: …") mostravam "Balão do tour: 1 Descritor" … "4 Tarefas"; o usuário pediu "Texto do tour:". (Nasceu como D-324 numa sessão paralela; renumerada porque a D-324 ficou com os cartões recolhíveis, já na `main`.)
+- **Decisão:** trocar o prefixo em `ROTULOS` (`templates_texto.py`), fonte única do rótulo; ids `passo-*` e dados não mudam.
+- **Motivo:** pedido do usuário; o rótulo é só texto de tela.
+- **Descartadas:** nenhuma.
+- **Arquivos afetados:** `app/nucleo/templates_texto.py`, testes `test_templates_texto.py`, `test_ui_revista.py`, `test_ui_templates.py`, E2E `templates-editor.spec.ts`.
+- **Status:** ativa
+
 ## Perguntas em aberto
 - [x] (respondida em 30/11: ficam só na linha de comando) (30/11, D-320) `exportar_banco`, `limpar_banco` e `preencher_banco` sem controle na tela B (regra D-189/D-210). A exceção à D-189/D-210 está aprovada pelo usuário.
 - [x] (respondida em 30/11: o parágrafo do 3º ano está correto) (30/11, D-317) O "Agora é com você" de MT Outras Etapas veio igual ao do Alfa: cita "estudantes do 3º ano" e "Referencial Curricular da Rede" (o texto antigo dizia "referencial curricular do estado"). Confirmar que é isso mesmo — depende de: Pedagógica
@@ -3442,3 +3450,7 @@ Ver `kanban.md` (skill `kanban`; S01–S18 e fases do F2 migrados para cards em 
 - `trail check`: 7 avisos, todos coincidência de palavras (justificativa no commit `53541bc`).
 - "Está excelente!": o usuário aprovou e pediu commit, merge na `main` e atualizar a 8000. Mesclada na `main` sem push; a 8000 monta o `app/` da worktree da `main`, sem migração nova.
 - "push e limpa": `main` publicada; apagados a worktree `../revista-express-recolhivel`, a stack dela (8003, banco e volume de teste) e as branches `feat/` e `integ/inf-recolhivel`.
+
+### 2026-12-04 09:00 (sessão paralela, worktree `../revista-express-trabalho`)
+- K-070 (D-325): "Balão do tour:" → "Texto do tour:" nos rótulos das seções `passo-*`. Branches `feat/rotulo-tour` e `integ/rotulo-tour`. Nasceu como K-069/D-324, renumerada porque esses números ficaram com os cartões recolhíveis (já na `main`).
+- Commit e merge na `main` a pedido do usuário ("commite e mergeie com a main essas mudanças"); `main` trazida para a branch antes, sem conflito no código.

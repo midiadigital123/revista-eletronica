@@ -8,6 +8,7 @@
 ## Doing
 ## Review
 ## Done
+- **K-070** Rótulo "Texto do tour:" no lugar de "Balão do tour:" (`feat/rotulo-tour` → `integ/rotulo-tour`, worktree `../revista-express-trabalho`) · D-325 · suíte 1179 OK; mesclada na `main` a pedido do usuário, sem push; E2E ajustado, não rodado · 2026-12-04
 - **K-069** Cartões de infográfico recolhíveis, fechados ao abrir (`feat/inf-recolhivel` → `integ/inf-recolhivel`, worktree `../revista-express-recolhivel`, porta 8003) · D-324 · suíte 1179 OK; E2E `infografico` e `revista-textos` 10/10 na 8003; aprovado pelo usuário ("Está excelente!"); mesclada na `main` com o "ok", com push; 8000 atualizada; worktree, stack e branches apagadas · 2026-12-04
 - **K-068** F2: um clique, um campo; títulos dos passos fixos (`feat/f2-textos-cliques` → `integ/f2-textos-cliques`, worktree `../revista-express-trabalho`) · D-323 · suíte 1178 OK; revisão final (I-1 CRLF na 0038, I-2 título fixo) corrigida; mesclada na `main` (`d6a9939`) com o "ok" do usuário, sem push; 8000 migrada; E2E ajustado, não rodado · 2026-12-03
 - **K-067** Painel, Projetos e Impresso rápidos: memos no resolver e status carregado depois (`feat/telas-rapidas` → `integ/telas-rapidas`, worktree `../revista-express-trabalho`) · D-322 · casca 5 ms, lista ~1,5 s (antes 2,6 s); suíte e E2E verdes; conferido pelo usuário na 8002 (03/12); suíte 1165 OK; commit `5d8a565`, mesclada na `integ/telas-rapidas`; mesclada na `main` com o "ok" do usuário; conferido na 8000; com push · 2026-12-03
