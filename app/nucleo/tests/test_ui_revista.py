@@ -397,6 +397,17 @@ class RevistaUiTest(Base):
         self.assertNotContains(r, "arquivo_svg")
         self.assertNotContains(r, "gabarito-ids")
 
+    def test_infograficos_recolhidos_ao_abrir(self):  # D-324: fechados ao carregar, sem acordeão exclusivo
+        inf = self.outras()
+        RevistaInfografico.objects.create(revista=self.rev, componente=self.lp, ano=self.ano, tipo="alfa")
+        html = self.abrir().content.decode()
+        self.assertEqual(html.count('<details class="inf-recolher"'), 2)
+        self.assertNotRegex(html, r'<details class="inf-recolher"[^>]*\b(open|name)\b')
+        self.assertRegex(html, rf'<summary class="inf-cab">\s*<h3 id="inf-{inf.pk}-titulo">')
+        # A prévia fica fora do summary (link dentro de botão é inválido), visível com o cartão fechado.
+        previa = reverse("preview_f2", args=[self.rev.pk, "outras"])
+        self.assertRegex(html, rf'class="[^"]*inf-previa"\s+href="{previa}"[^<]*>[\s\S]*?</a>\s*<details class="inf-recolher"')
+
     def test_infografico_por_nivel_troca_etapa_e_descritor_pela_habilidade(self):  # D-305 (MT)
         inf = self.outras()
         with mock.patch("nucleo.urls.ui_revista.TAREFAS_POR_NIVEL", {self.lp.codigo}):
