@@ -55,6 +55,8 @@ document.addEventListener("alpine:init", () => {
       const molde = document.createElement("template");
       molde.innerHTML = html.trim();
       const novo = molde.content.firstElementChild;
+      // D-324: o redesenho (ex.: imagem do infográfico) não fecha o <details> que a pessoa abriu.
+      for (const d of velho.querySelectorAll("details[open][id]")) novo.querySelector(`#${CSS.escape(d.id)}`)?.setAttribute("open", "");
       velho.replaceWith(novo);
       if (window.htmx) window.htmx.process(novo); // links da lista de seções, form da seção, Validar
     }
