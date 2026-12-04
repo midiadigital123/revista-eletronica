@@ -30,8 +30,8 @@ SAL = "nucleo.admin.templates.impacto"
 VALIDADE = 30 * 60  # segundos; a tela fica aberta sob o bloqueio, que se renova
 ROTULOS = {
     "abertura": "Abertura", "introducao": "Introdução", "fechamento": "Fechamento",
-    "passo-descritor": "Balão do tour: 1 Descritor", "passo-habilidades": "Balão do tour: 2 Habilidades",
-    "passo-progressao": "Balão do tour: 3 Progressão", "passo-tarefas": "Balão do tour: 4 Tarefas",
+    "passo-descritor": "Texto do tour: 1 Descritor", "passo-habilidades": "Texto do tour: 2 Habilidades",
+    "passo-progressao": "Texto do tour: 3 Progressão", "passo-tarefas": "Texto do tour: 4 Tarefas",
     "fechamento-alfa": "Agora é com você (Alfa)", "fechamento-outras": "Agora é com você (Outras Etapas)",
 }  # fmt: skip
 
@@ -132,7 +132,7 @@ def id_permitido(id_, fasciculo):
 
 
 def rotulo(id_):
-    """Nome legível do id da seção: "Balão do tour: 4 Tarefas", "Abertura"."""
+    """Nome legível do id da seção: "Texto do tour: 4 Tarefas", "Abertura"."""
     return ROTULOS.get(id_, id_)
 
 

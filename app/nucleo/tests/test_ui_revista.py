@@ -442,10 +442,10 @@ class RevistaUiTest(Base):
         """D-323: cada bloco mostra só o balão do tour (passo-*); o + é o campo do infográfico."""
         rf = self.template_f2()
         r = self.abrir()
-        self.assertContains(r, "Do template: Balão do tour: 1 Descritor</summary>")
+        self.assertContains(r, "Do template: Texto do tour: 1 Descritor</summary>")
         self.assertContains(r, "O descritor.")
         self.assertContains(r, 'href="?secao=F2%3Apasso-descritor#secao"')
-        self.assertContains(r, "Do template: Balão do tour: 4 Tarefas</summary>")
+        self.assertContains(r, "Do template: Texto do tour: 4 Tarefas</summary>")
         # Com cópia na revista, o cartão mostra o texto da cópia.
         versao = TemplateVersao.objects.filter(template=rf.template).order_by("-numero").first()
         RevistaSecao.objects.create(

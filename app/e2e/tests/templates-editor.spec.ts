@@ -17,12 +17,12 @@ test("template: editar o passo do descritor, inserir variável, criar a versão 
   const pk = await criarTemplate(page, nome, "F2", TEXTO_F2);
   await page.goto(`/ui/templates/editar/${pk}/`);
 
-  // Uma seção por vez: abre a Abertura; clicar em "Balão do tour: 1 Descritor" no índice troca a seção e a prévia.
+  // Uma seção por vez: abre a Abertura; clicar em "Texto do tour: 1 Descritor" no índice troca a seção e a prévia.
   const indice = page.locator("#tpl-indice");
   const descritor = page.locator("#secao-passo-descritor");
   await expect(page.locator("#secao-abertura")).toBeVisible();
   await expect(descritor).toBeHidden();
-  await indice.getByRole("link", { name: /Balão do tour: 1 Descritor/ }).click();
+  await indice.getByRole("link", { name: /Texto do tour: 1 Descritor/ }).click();
   await expect(descritor).toBeVisible();
   await expect(page.locator("#secao-abertura")).toBeHidden();
   await expect(indice.locator('a[aria-current="true"]')).toHaveAttribute("href", "#secao-passo-descritor");
@@ -30,7 +30,7 @@ test("template: editar o passo do descritor, inserir variável, criar a versão 
   await expect(page.locator('#previa [data-previa="passo-descritor"]')).toBeVisible();
 
   // O id é estrutura: chip com o rótulo, nenhum campo com "## ".
-  await expect(descritor.locator(".tpl-chip")).toHaveText("Balão do tour: 1 Descritor");
+  await expect(descritor.locator(".tpl-chip")).toHaveText("Texto do tour: 1 Descritor");
   await expect(descritor.getByRole("button", { name: "Remover seção" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "+ Adicionar passo" })).toHaveCount(0);
   const valores = await page.locator("textarea, input:not([type=hidden])").evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value));

@@ -217,7 +217,7 @@ class EditorSecoesTest(UiBase):
         self.assertTrue(editaveis)
         self.assertFalse([v for v in editaveis if "## " in v or v.strip() in ("abertura", "passo-descritor", "fechamento-alfa")])
         self.assertInHTML('<input type="hidden" name="secao-0-id" value="abertura" data-campo="id">', html)
-        self.assertContains(r, "Balão do tour: 1 Descritor")
+        self.assertContains(r, "Texto do tour: 1 Descritor")
         self.assertContains(r, 'name="secao-1-titulo"')
         self.assertNotContains(r, "## passo-descritor")  # nem na prévia
 
