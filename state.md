@@ -2,9 +2,9 @@
 
 ## Estado atual
 <!-- sobrescrever a cada atualização -->
-K-069 (D-324) concluída: `integ/inf-recolhivel` mesclada na `main` com o "ok" do usuário, sem push; 8000 atualizada.
+K-069 (D-324) concluída: `integ/inf-recolhivel` mesclada na `main` com o "ok" do usuário e publicada (push); 8000 atualizada.
 Funcionando: os 2 cartões do passo Infográficos vêm fechados, abrem juntos e independentes; "Abrir prévia" visível fechado; enviar imagem de tarefa não fecha o cartão. Suíte 1179 OK; E2E `infografico` e `revista-textos` 10/10.
-Quebrado/pendente: push da `main` aguarda o usuário; worktree `../revista-express-recolhivel` e a stack dela (8003) ainda de pé. Da K-068 seguem: M-4 pede decisão; revistas com F2 precisam ser validadas de novo.
+Quebrado/pendente: da K-068 seguem: M-4 pede decisão; revistas com F2 precisam ser validadas de novo.
 
 ## Próxima ação
 <!-- sobrescrever: UMA ação concreta -->
@@ -3441,3 +3441,4 @@ Ver `kanban.md` (skill `kanban`; S01–S18 e fases do F2 migrados para cards em 
 - O E2E da D-323 (não rodado na K-068) contava o h4 "Referencial por etapa" como bloco; seletor trocado para `h4.inf-bloco-titulo`.
 - `trail check`: 7 avisos, todos coincidência de palavras (justificativa no commit `53541bc`).
 - "Está excelente!": o usuário aprovou e pediu commit, merge na `main` e atualizar a 8000. Mesclada na `main` sem push; a 8000 monta o `app/` da worktree da `main`, sem migração nova.
+- "push e limpa": `main` publicada; apagados a worktree `../revista-express-recolhivel`, a stack dela (8003, banco e volume de teste) e as branches `feat/` e `integ/inf-recolhivel`.
