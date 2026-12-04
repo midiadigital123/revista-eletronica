@@ -8,6 +8,7 @@
 ## Doing
 ## Review
 ## Done
+- **K-071** M-4: infográfico que nasce num ano sem seed usa o seed do ano anterior mais recente, inteiro (`feat/inf-seed-anterior` → `integ/inf-seed-anterior`, worktree `../revista-express-trabalho`) · D-326 · suíte 1181 OK; mesclada na `main` a pedido do usuário, com push · 2026-12-04
 - **K-070** Rótulo "Texto do tour:" no lugar de "Balão do tour:" (`feat/rotulo-tour` → `integ/rotulo-tour`, worktree `../revista-express-trabalho`) · D-325 · suíte 1179 OK; mesclada na `main` a pedido do usuário, com push; 8000 atualizada; conferida pelo usuário; E2E `templates-editor` 6/6 em stack isolada · 2026-12-04
 - **K-069** Cartões de infográfico recolhíveis, fechados ao abrir (`feat/inf-recolhivel` → `integ/inf-recolhivel`, worktree `../revista-express-recolhivel`, porta 8003) · D-324 · suíte 1179 OK; E2E `infografico` e `revista-textos` 10/10 na 8003; aprovado pelo usuário ("Está excelente!"); mesclada na `main` com o "ok", com push; 8000 atualizada; worktree, stack e branches apagadas · 2026-12-04
 - **K-068** F2: um clique, um campo; títulos dos passos fixos (`feat/f2-textos-cliques` → `integ/f2-textos-cliques`, worktree `../revista-express-trabalho`) · D-323 · suíte 1178 OK; revisão final (I-1 CRLF na 0038, I-2 título fixo) corrigida; mesclada na `main` (`d6a9939`) com o "ok" do usuário, sem push; 8000 migrada; E2E ajustado, não rodado · 2026-12-03

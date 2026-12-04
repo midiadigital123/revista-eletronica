@@ -2,13 +2,13 @@
 
 ## Estado atual
 <!-- sobrescrever a cada atualização -->
-K-070 (D-325) concluída: rótulo "Texto do tour: N …" mesclado na `main` com o pedido do usuário e publicado (push `7ad8256`); suíte 1179 OK; 8000 reiniciada.
-Funcionando: índice do editor F2 e ficha do infográfico mostram "Texto do tour: 1 Descritor" … "4 Tarefas"; cartões de infográfico recolhíveis (K-069) seguem na `main`.
-Quebrado/pendente: Da K-068 seguem: M-4 pede decisão; revistas com F2 precisam ser validadas de novo.
+K-071 (D-326, M-4) concluída: mesclada na `main` a pedido do usuário e publicada (push).
+Funcionando: ano sem seed de infográfico usa o seed do ano anterior mais recente, inteiro (`seed_infografico.pasta`); 2026 segue com o próprio seed. Suíte 1181 OK.
+Quebrado/pendente: da K-068 segue: revistas com F2 precisam ser validadas de novo.
 
 ## Próxima ação
 <!-- sobrescrever: UMA ação concreta -->
-Usuário: abrir Templates → template F2 na 8000 e conferir "Texto do tour: 1 Descritor" no índice.
+Usuário: validar de novo, na 8000, uma revista com F2 (o "Validado" caiu na D-323).
 
 ## Plano
 <!-- plano completo: plans/revista-express-django.md -->
@@ -2649,6 +2649,15 @@ Ver `kanban.md` (skill `kanban`; S01–S18 e fases do F2 migrados para cards em 
 - **Arquivos afetados:** `app/nucleo/templates_texto.py`, testes `test_templates_texto.py`, `test_ui_revista.py`, `test_ui_templates.py`, E2E `templates-editor.spec.ts`.
 - **Status:** ativa
 
+### D-326 — Ano sem seed de infográfico usa o seed do ano anterior, inteiro (2026-12-04 11:00)
+- **Contexto:** pendência M-4 da K-068. Desde a D-323 o texto do + do Descritor vem só do campo do infográfico. Revista cujo infográfico nasce num ano sem pasta de seed (ex.: 2027 antes do Word da Pedagógica) nasce vazia, com a pendência do Descritor e as demais. Na 8000, hoje, nenhuma revista é afetada (0 de 120 infográficos ativos sem o texto).
+- **Decisão (escolhas do usuário em 04/12):** (1) copiar do ano anterior; (2) a origem é o seed do ano anterior mais recente que tenha pasta, não a revista do mesmo parceiro no ano anterior; (3) copia tudo: textos, grade, habilidade destacada e as 4 imagens. A regra fica em `seed_infografico.pasta(ano)`, por onde passam a cascata e o `carregar_infograficos`.
+- **Motivo:** a revista do ano novo nasce com o texto dos Word, como em 2026; o seed do ano, quando chegar, é carregado pelo `carregar_infograficos --anterior` (D-298), que troca o que ninguém editou.
+- **Descartadas:** manter a pendência (o usuário quer a revista preenchida); texto padrão de reserva no template (volta a ter dois lugares para o mesmo modal, contra a D-323); copiar da revista do ano anterior (parceiro novo nasceria vazio; ~2 h); copiar só textos ou textos e grade (escolha do usuário: tudo).
+- **Consequência:** a revista de um ano sem seed nasce com as tarefas (imagens e habilidade) do ano anterior e sem pendência delas; a troca depende do Word do ano novo.
+- **Arquivos afetados:** `app/nucleo/servicos/seed_infografico.py`, testes `test_seed_infograficos.py`/`test_cascata_infografico.py`.
+- **Status:** ativa
+
 ## Perguntas em aberto
 - [x] (respondida em 30/11: ficam só na linha de comando) (30/11, D-320) `exportar_banco`, `limpar_banco` e `preencher_banco` sem controle na tela B (regra D-189/D-210). A exceção à D-189/D-210 está aprovada pelo usuário.
 - [x] (respondida em 30/11: o parágrafo do 3º ano está correto) (30/11, D-317) O "Agora é com você" de MT Outras Etapas veio igual ao do Alfa: cita "estudantes do 3º ano" e "Referencial Curricular da Rede" (o texto antigo dizia "referencial curricular do estado"). Confirmar que é isso mesmo — depende de: Pedagógica
@@ -3456,3 +3465,8 @@ Ver `kanban.md` (skill `kanban`; S01–S18 e fases do F2 migrados para cards em 
 - Commit e merge na `main` a pedido do usuário ("commite e mergeie com a main essas mudanças"); `main` trazida para a branch antes, sem conflito no código.
 - "push": `main` publicada (`01c77d0..7ad8256`); 8000 reiniciada com o rótulo novo.
 - Usuário conferiu o rótulo na 8000. E2E `templates-editor` rodado na stack isolada `e2e-suite` (8040, demo + `e2e` + `imp-e2e` descartáveis): 6/6, 0 pulados; stack, volume e imagem apagados.
+
+### 2026-12-04 11:00
+- M-4 decidida pelo usuário (D-326): ano sem seed usa o seed do ano anterior mais recente, inteiro. Branches `feat/inf-seed-anterior` e `integ/inf-seed-anterior` (da `main`), worktree `../revista-express-trabalho`.
+- TDD: 2 testes falharam antes e passaram depois; suíte 1181 OK; `trail check` só com coincidências de palavras na doc e no `state.md`.
+- "commita, mescla e push": K-071 commitada, mesclada `feat` → `integ` → `main` e publicada.
