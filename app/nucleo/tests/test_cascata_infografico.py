@@ -101,6 +101,19 @@ class CascataInfograficoTest(MediaTemporaria, TestCase):
             SEED["LP", "outras"]["habilidade"],
         )
 
+    def test_ano_sem_seed_nasce_com_o_do_ano_anterior_inteiro(self):  # D-326 (M-4)
+        raiz = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, raiz)
+        (raiz / "templates_seed" / "2025").mkdir(parents=True)  # 2026 sem pasta; 2025 com o seed de hoje
+        (raiz / "templates_seed" / "2025" / "infograficos").symlink_to(seed_infografico.pasta(2026))
+        with override_settings(BASE_DIR=raiz):
+            self.cortes((self.e5, self.lp), (self.e2, self.lp))
+        outras, seed = RevistaInfografico.objects.get(revista__componente=self.lp, tipo="outras"), SEED["LP", "outras"]
+        for campo in ("habilidade", "texto_descritor", "texto_habilidades", "texto_progressao", "texto_tarefas"):
+            self.assertEqual(getattr(outras, campo), seed[campo], campo)
+        self.assertEqual(RevistaInfograficoEtapa.objects.filter(infografico=outras).count(), 12)
+        self.assertEqual(RevistaInfograficoItem.objects.filter(infografico=outras, imagem__isnull=False).count(), 4)
+
     @override_settings(INFOGRAFICOS_DO_SEED=False)
     def test_chave_desligada_nasce_vazio(self):
         self.cortes((self.e2, self.lp))

@@ -2,6 +2,7 @@
 
 `templates_seed/<ano>/infograficos/<cc>-<tipo>.json` sai de `scripts/docx_infografico.py`, com os nomes de campo
 de `nucleo/infografico.py`. A cópia só preenche o que está vazio: o que a revista já tem fica (a edição é na ficha).
+Ano sem pasta usa a do ano anterior mais recente (`pasta`, D-326).
 """
 
 import hashlib
@@ -25,7 +26,11 @@ RICOS = ("texto_descritor", "texto_progressao", "texto_habilidades", "texto_tare
 
 
 def pasta(ano):
-    return settings.BASE_DIR / "templates_seed" / str(ano) / "infograficos"
+    """A pasta do seed do ano; sem ela, a do ano anterior mais recente que tenha (D-326: o infográfico de um ano
+    ainda sem o Word nasce com o do ano anterior, inteiro); sem nenhuma, a do próprio ano (que não existe)."""
+    raiz = settings.BASE_DIR / "templates_seed"
+    anos = [int(p.parent.name) for p in raiz.glob("*/infograficos") if p.parent.name.isdigit()]
+    return raiz / str(max((a for a in anos if a <= int(ano)), default=ano)) / "infograficos"
 
 
 def seeds(ano, onde=None):
