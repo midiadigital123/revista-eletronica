@@ -1,7 +1,11 @@
 """O seed dos infográficos (D-298; MT Alfa, D-311), gerado dos Word por `scripts/docx_infografico.py`, passa pela
 mesma validação da ficha da revista: falha se alguém editar o JSON à mão e quebrar um campo."""
 
-from django.test import TestCase
+import shutil
+import tempfile
+from pathlib import Path
+
+from django.test import TestCase, override_settings
 
 from nucleo.servicos import seed_infografico
 
@@ -44,3 +48,15 @@ class SeedInfograficosTest(TestCase):
         self.assertTrue(all(i["habilidade"] and (seed["_pasta"] / i["imagem"]).is_file() for i in seed["itens"]))
         sem = {**seed, "itens": [{**seed["itens"][0], "habilidade": ""}, *seed["itens"][1:]]}
         self.assertIn("item 1: habilidade: vazia (obrigatória nas tarefas por nível, D-305)", seed_infografico.validar(sem))
+
+    def test_ano_sem_seed_usa_o_anterior_mais_recente(self):  # D-326 (M-4)
+        raiz = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, raiz)
+        for ano in (2024, 2026):
+            (raiz / "templates_seed" / str(ano) / "infograficos").mkdir(parents=True)
+        (raiz / "templates_seed" / "2025").mkdir()  # pasta do ano sem infográficos não conta
+        with override_settings(BASE_DIR=raiz):
+            ano_da = lambda ano: seed_infografico.pasta(ano).parent.name  # noqa: E731
+            self.assertEqual([ano_da(a) for a in (2024, 2025, 2026, 2027)], ["2024", "2024", "2026", "2026"])
+            self.assertEqual(ano_da(2023), "2023")  # nenhum anterior: a do próprio ano, que não existe
+            self.assertEqual(seed_infografico.seeds(2023), {})
