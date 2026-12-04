@@ -3,6 +3,8 @@ Passo 2 da revista (fase 3 do F2): um cartão por infográfico ativo (urls/ui_re
 do form campoAuto da página: cada campo salva sozinho pela `?acao=infografico` (nomes e regra em
 nucleo/infografico.py). A resposta troca a #situacao; a imagem de um item troca também este #infograficos
 (a miniatura). Passo desligado esconde o bloco dele pelo CSS (`:has` em revista.css), sem JS.
+D-324: cada cartão é um <details> fechado ao abrir a página (vários podem ficar abertos); o `trocar`
+do autosave mantém aberto o que a pessoa abriu quando a imagem redesenha o #infograficos.
 Sem permissão ou revista arquivada: os mesmos campos, `disabled`.
 {% endcomment %}{% url 'ui_revista_editar' revista.ano.ano revista.pk as url %}<section class="revista-bloco" id="infograficos" aria-labelledby="infograficos-titulo" data-url="{{ url }}?acao=infografico">
   <header class="revista-passo-cab">
@@ -14,13 +16,16 @@ Sem permissão ou revista arquivada: os mesmos campos, `disabled`.
   </header>
   {% for inf in infograficos %}{% with p=inf.pk|stringformat:"s" %}{% with n="inf-"|add:p %}
   <c-card tag="article" class="inf-card" aria-labelledby="{{ n }}-titulo">
-    <header class="inf-cab">
+    {# D-324: a prévia fica fora do summary (link dentro de botão é inválido), visível com o cartão fechado. #}
+    <c-botao variante="ghost" tamanho="sm" class="inf-previa" href="{% url 'preview_f2' revista.pk inf.tipo %}" target="_blank" rel="noopener">
+      <c-icone nome="abrir-fora" />
+      Abrir prévia<span class="sr-only"> de {{ inf.get_tipo_display }} (nova aba)</span>
+    </c-botao>
+    <details class="inf-recolher" id="{{ n }}-recolher">
+    <summary class="inf-cab">
       <h3 id="{{ n }}-titulo">{{ inf.get_tipo_display }}</h3>
-      <c-botao variante="ghost" tamanho="sm" href="{% url 'preview_f2' revista.pk inf.tipo %}" target="_blank" rel="noopener">
-        <c-icone nome="abrir-fora" />
-        Abrir prévia<span class="sr-only"> de {{ inf.get_tipo_display }} (nova aba)</span>
-      </c-botao>
-    </header>
+    </summary>
+    <div class="inf-corpo">
 
     <fieldset class="inf-passos">
       <legend class="rotulo">Passos do tour</legend>
@@ -144,6 +149,8 @@ Sem permissão ou revista arquivada: os mesmos campos, `disabled`.
         <p class="ajuda" id="{{ n }}-texto_fechamento_tarefas-ajuda">Na página, logo depois do infográfico: compara os itens desta revista. Opcional.</p>
       </c-campo>
     </section>
+    </div>
+    </details>
   </c-card>
   {% endwith %}{% endwith %}
   {% empty %}
