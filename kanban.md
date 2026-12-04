@@ -7,6 +7,10 @@
 
 ## Doing
 ## Review
+- **K-069** Cartões de infográfico recolhíveis, fechados ao abrir (`feat/inf-recolhivel` → `integ/inf-recolhivel`, worktree `../revista-express-recolhivel`, porta 8003) · D-324 · suíte 1179 OK; E2E `infografico` e `revista-textos` 10/10 na 8003; aguarda o usuário conferir (Ctrl+F no cartão fechado) e dar o "ok" para a `main`
+  - [x] Task 1: `<details>` no cartão + CSS + teste Django
+  - [x] Task 2: `trocar` do autosave preserva o aberto + E2E
+  - [x] Task 3: docs, suíte, navegador, registro
 ## Done
 - **K-068** F2: um clique, um campo; títulos dos passos fixos (`feat/f2-textos-cliques` → `integ/f2-textos-cliques`, worktree `../revista-express-trabalho`) · D-323 · suíte 1178 OK; revisão final (I-1 CRLF na 0038, I-2 título fixo) corrigida; mesclada na `main` (`d6a9939`) com o "ok" do usuário, sem push; 8000 migrada; E2E ajustado, não rodado · 2026-12-03
 - **K-067** Painel, Projetos e Impresso rápidos: memos no resolver e status carregado depois (`feat/telas-rapidas` → `integ/telas-rapidas`, worktree `../revista-express-trabalho`) · D-322 · casca 5 ms, lista ~1,5 s (antes 2,6 s); suíte e E2E verdes; conferido pelo usuário na 8002 (03/12); suíte 1165 OK; commit `5d8a565`, mesclada na `integ/telas-rapidas`; mesclada na `main` com o "ok" do usuário; conferido na 8000; com push · 2026-12-03
